@@ -36,69 +36,38 @@ public class WildlifeUI extends javax.swing.JFrame {
         VolunteerBtn = new javax.swing.JButton();
         BackBtn = new javax.swing.JButton();
         ExitBtn = new javax.swing.JButton();
+        BGImage = new javax.swing.JLabel();
 
         setDefaultCloseOperation(javax.swing.WindowConstants.EXIT_ON_CLOSE);
+        getContentPane().setLayout(new org.netbeans.lib.awtextra.AbsoluteLayout());
 
         titleLB.setFont(new java.awt.Font("Times New Roman", 1, 36)); // NOI18N
-        titleLB.setText("Maine Wildlife Conservation");
+        titleLB.setForeground(new java.awt.Color(255, 255, 255));
+        titleLB.setText("Marine Wildlife Conservation");
+        getContentPane().add(titleLB, new org.netbeans.lib.awtextra.AbsoluteConstraints(204, 40, -1, -1));
 
         ReportBtn.setText("Rescue Report");
         ReportBtn.addActionListener(this::ReportBtnActionPerformed);
+        getContentPane().add(ReportBtn, new org.netbeans.lib.awtextra.AbsoluteConstraints(341, 157, 182, 40));
 
         MonitoringBtn.setText("Wildlife Monitoring");
         MonitoringBtn.addActionListener(this::MonitoringBtnActionPerformed);
+        getContentPane().add(MonitoringBtn, new org.netbeans.lib.awtextra.AbsoluteConstraints(341, 231, 182, 41));
 
         VolunteerBtn.setText("Volunteer");
         VolunteerBtn.addActionListener(this::VolunteerBtnActionPerformed);
+        getContentPane().add(VolunteerBtn, new org.netbeans.lib.awtextra.AbsoluteConstraints(341, 305, 182, 44));
 
         BackBtn.setText("Back");
         BackBtn.addActionListener(this::BackBtnActionPerformed);
+        getContentPane().add(BackBtn, new org.netbeans.lib.awtextra.AbsoluteConstraints(297, 402, 89, 35));
 
         ExitBtn.setText("Exit");
         ExitBtn.addActionListener(this::ExitBtnActionPerformed);
+        getContentPane().add(ExitBtn, new org.netbeans.lib.awtextra.AbsoluteConstraints(475, 402, 86, 35));
 
-        javax.swing.GroupLayout layout = new javax.swing.GroupLayout(getContentPane());
-        getContentPane().setLayout(layout);
-        layout.setHorizontalGroup(
-            layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, layout.createSequentialGroup()
-                .addContainerGap(220, Short.MAX_VALUE)
-                .addComponent(titleLB)
-                .addGap(198, 198, 198))
-            .addGroup(layout.createSequentialGroup()
-                .addGap(341, 341, 341)
-                .addComponent(ReportBtn, javax.swing.GroupLayout.PREFERRED_SIZE, 182, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
-            .addGroup(layout.createSequentialGroup()
-                .addGap(297, 297, 297)
-                .addComponent(BackBtn, javax.swing.GroupLayout.PREFERRED_SIZE, 89, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addGap(89, 89, 89)
-                .addComponent(ExitBtn, javax.swing.GroupLayout.PREFERRED_SIZE, 86, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
-            .addGroup(layout.createSequentialGroup()
-                .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.TRAILING)
-                    .addComponent(MonitoringBtn, javax.swing.GroupLayout.PREFERRED_SIZE, 182, javax.swing.GroupLayout.PREFERRED_SIZE)
-                    .addComponent(VolunteerBtn, javax.swing.GroupLayout.PREFERRED_SIZE, 182, javax.swing.GroupLayout.PREFERRED_SIZE))
-                .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
-        );
-        layout.setVerticalGroup(
-            layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGroup(layout.createSequentialGroup()
-                .addGap(40, 40, 40)
-                .addComponent(titleLB)
-                .addGap(74, 74, 74)
-                .addComponent(ReportBtn, javax.swing.GroupLayout.PREFERRED_SIZE, 40, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addGap(34, 34, 34)
-                .addComponent(MonitoringBtn, javax.swing.GroupLayout.PREFERRED_SIZE, 41, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addGap(33, 33, 33)
-                .addComponent(VolunteerBtn, javax.swing.GroupLayout.PREFERRED_SIZE, 44, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addGap(53, 53, 53)
-                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
-                    .addComponent(BackBtn, javax.swing.GroupLayout.PREFERRED_SIZE, 35, javax.swing.GroupLayout.PREFERRED_SIZE)
-                    .addComponent(ExitBtn, javax.swing.GroupLayout.PREFERRED_SIZE, 35, javax.swing.GroupLayout.PREFERRED_SIZE))
-                .addContainerGap(111, Short.MAX_VALUE))
-        );
+        BGImage.setIcon(new javax.swing.ImageIcon(getClass().getResource("/marinewildlife/WildlifeUI.png"))); // NOI18N
+        getContentPane().add(BGImage, new org.netbeans.lib.awtextra.AbsoluteConstraints(0, 0, 860, 550));
 
         pack();
         setLocationRelativeTo(null);
@@ -161,6 +130,7 @@ public class WildlifeUI extends javax.swing.JFrame {
     }
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
+    private javax.swing.JLabel BGImage;
     private javax.swing.JButton BackBtn;
     private javax.swing.JButton ExitBtn;
     private javax.swing.JButton MonitoringBtn;

@@ -8,24 +8,23 @@ package marinewildlife;
  *
  * @author Soe
  */
-import javax.swing.*;
-import java.awt.*;
 
-public class Monitoring extends ConservationRecord{
+
+public class MonitoringClass extends ConservationRecordParentClass{
     private int numberSeen;
     private String behaviour;
     private String description;
 
-    public Monitoring() {
+    public MonitoringClass() {
     }
 
-    public Monitoring(int numberSeen, String behaviour, String description) {
+    public MonitoringClass(int numberSeen, String behaviour, String description) {
         this.numberSeen = numberSeen;
         this.behaviour = behaviour;
         this.description = description;
     }
 
-    public Monitoring(int numberSeen, String behaviour, String description, String recordID, String species, String location, String date) {
+    public MonitoringClass(int numberSeen, String behaviour, String description, String recordID, String species, String location, String date) {
         super(recordID, species, location, date);
         this.numberSeen = numberSeen;
         this.behaviour = behaviour;

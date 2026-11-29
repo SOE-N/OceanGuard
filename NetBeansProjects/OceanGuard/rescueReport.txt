@@ -1,0 +1,12 @@
+Record ID: RR001
+Species: Harbour Seal
+Location: Howth Harbour
+Date: 12/08/2026
+Condition: Trapped
+-----------------------------
+Record ID: RR002
+Species: Bottlenose Dolphin
+Location: Dublin Bay
+Date: 29/11/2026
+Condition: Injured
+-----------------------------
