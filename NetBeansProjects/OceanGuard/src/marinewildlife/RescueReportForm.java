@@ -22,11 +22,12 @@ import java.util.ArrayList;
 
 public class RescueReportForm extends javax.swing.JFrame {
     
-    private int rescueCounter = 1;
+    private int rescueCounter = 1; // Counter used to generate unique Rescue Report IDs
 
-    private ArrayList<RescueReport> rescueList = new ArrayList<>();
+    private ArrayList<RescueReportClass> rescueList = new ArrayList<>(); // ArrayList used to store all RescueReportClass objects
 
-    private final String FILE_NAME = "rescueReport.dat";
+    private final String FILE_NAME = "rescueReport.dat"; // File name used to save and load rescue reports in binary format
+    private final String TEXT_FILE = "rescueReport.txt"; // File name used to save rescue reports in text format
     
     private static final java.util.logging.Logger logger = java.util.logging.Logger.getLogger(RescueReportForm.class.getName());
 
@@ -39,26 +40,26 @@ public class RescueReportForm extends javax.swing.JFrame {
         addPlaceholder(SpeciesTF, "Enter a species");
         addPlaceholder(LocationTF, "Enter a location");
         addPlaceholder(DateTF, "DD/MM/YYYY");
-        addPlaceholder(idTF, "Enter Rescue ID");
+        addPlaceholder(SearchTF, "Enter Rescue ID");
+        addPlaceholder(DeleteTF, "Enter Rescue ID");
         
-        ConditionCB.setSelectedIndex(0);
+        ConditionCB.setSelectedIndex(0); // Set the Condition combo box to its default selection
+        ResuceTA.setEditable(false); // Make the text area read-only for displaying rescue reports
 
-        loadRescueData();
+        loadRescueData(); // Load previously saved rescue reports from the DAT file
 
-        setLocationRelativeTo(null);
-     
     }
     
+    // Method to save rescue reports into a DAT file
     private void saveRescueData() {
+        
+        // Create an ObjectOutputStream to write Java objects into the file
+        // FileOutputStream opens the file specified by FILE_NAME
+        // Try-with-resources automatically closes the output stream after use
+        try (ObjectOutputStream output =
+            new ObjectOutputStream(new FileOutputStream(FILE_NAME))) {
 
-        try {
-            FileOutputStream file = new FileOutputStream(FILE_NAME);
-            ObjectOutputStream output = new ObjectOutputStream(file);
-
-            output.writeObject(rescueList);
-
-            output.close();
-            file.close();
+        output.writeObject(rescueList); // Write the rescue ArrayList into the DAT file
 
         } catch (IOException e) {
             JOptionPane.showMessageDialog(this,
@@ -66,41 +67,93 @@ public class RescueReportForm extends javax.swing.JFrame {
         }
     }
     
-    private void loadRescueData() {
+    // Method to save rescue reports into a TXT file
+    private void saveRescueText() {
+        
+        // Open the TXT file for writing
+        // Try-with-resources automatically closes the writer after use
+        try (PrintWriter writer = new PrintWriter(new FileWriter(TEXT_FILE))) {
 
-        try {
-            FileInputStream file = new FileInputStream(FILE_NAME);
-            ObjectInputStream input = new ObjectInputStream(file);
+            for (RescueReportClass rescue : rescueList) {
 
-            rescueList = (ArrayList<RescueReport>) input.readObject();
-
-            input.close();
-            file.close();
-
-            rescueCounter = rescueList.size() + 1;
-
-            for (RescueReport rescue : rescueList) {
-                ResuceTA.append(rescue.getDetails()
-                        + "\n--------------------------\n");
+                writer.println(rescue.getDetails()); // Write the rescue report details into the TXT file
+                writer.println("-----------------------------");
             }
 
-        } catch (FileNotFoundException e) {
-            // No saved file exists yet.
+        } catch (IOException e) {
+
+            JOptionPane.showMessageDialog(this,
+                    "Error saving TXT file: " + e.getMessage());
+        }
+    }
+    
+    // Method to load previously saved rescue reports from the DAT file
+    private void loadRescueData() {
+         // Create a File object using the file name
+        File file = new File(FILE_NAME);
+
+        // Check whether the DAT file exists
+        if (!file.exists()) {
+            return;
+        }
+
+        // Create an ObjectInputStream to read saved objects
+        try (ObjectInputStream input =
+                new ObjectInputStream(new FileInputStream(FILE_NAME))) {
+
+            // Read the saved data and restore the RescueReportClass ArrayList
+            rescueList = (ArrayList<RescueReportClass>) input.readObject();
+
+            // Update the counter to find the next available Rescue Report ID
+            updateRescueCounter();
+
+            // Keep the text area empty when the form opens
+            ResuceTA.setText("");
+
         } catch (IOException | ClassNotFoundException e) {
+
+            // Display an error message if loading fails
             JOptionPane.showMessageDialog(this,
                     "Error loading rescue records: " + e.getMessage());
         }
     }
     
+    // Method to check whether a Rescue Report ID already exists   
+    private boolean isDuplicateID(String recordID) {
+
+        for (RescueReportClass rescue : rescueList) {
+
+            if (rescue.getRecordID().equalsIgnoreCase(recordID)) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+    
+    // Method used to find the lowest available Rescue Report ID
+    private void updateRescueCounter() {
+
+        rescueCounter = 1; // Reset the counter to start checking from 1
+        
+        // Keep increasing the counter while the generated ID already exists
+        while (isDuplicateID(String.format("RR%03d", rescueCounter))) {
+            rescueCounter++;
+        }
+    }
+    
+    // Method to add placeholder text to a text field
     private void addPlaceholder(JTextField field, String placeholder) {
 
-        field.setText(placeholder);
+        field.setText(placeholder); // Set the placeholder text in the text field
         field.setForeground(Color.GRAY);
 
+        // Add a FocusListener to detect when the user enters or leaves the text field
         field.addFocusListener(new java.awt.event.FocusAdapter() {
 
             @Override
             public void focusGained(java.awt.event.FocusEvent evt) {
+                // Remove the placeholder when the user clicks on the text field
                 if (field.getText().equals(placeholder)) {
                     field.setText("");
                     field.setForeground(Color.BLACK);
@@ -109,8 +162,9 @@ public class RescueReportForm extends javax.swing.JFrame {
 
             @Override
             public void focusLost(java.awt.event.FocusEvent evt) {
+                // Restore the placeholder if the text field is left empty
                 if (field.getText().isEmpty()) {
-                    field.setText(placeholder);
+                    field.setText(placeholder); // Set the placeholder text in the text field
                     field.setForeground(Color.GRAY);
                 }
             }
@@ -145,163 +199,116 @@ public class RescueReportForm extends javax.swing.JFrame {
         ConditionCB = new javax.swing.JComboBox<>();
         SearchBL = new javax.swing.JLabel();
         SearchBtn = new javax.swing.JButton();
-        idTF = new javax.swing.JTextField();
+        SearchTF = new javax.swing.JTextField();
+        DeleteBL = new javax.swing.JLabel();
+        DeleteTF = new javax.swing.JTextField();
+        DeleteBtn = new javax.swing.JButton();
+        DisplayBtn = new javax.swing.JButton();
+        BGImage = new javax.swing.JLabel();
 
         setDefaultCloseOperation(javax.swing.WindowConstants.EXIT_ON_CLOSE);
+        getContentPane().setLayout(new org.netbeans.lib.awtextra.AbsoluteLayout());
 
-        SpeciesBL.setFont(new java.awt.Font("Helvetica Neue", 1, 13)); // NOI18N
+        panel1.setLayout(new org.netbeans.lib.awtextra.AbsoluteLayout());
+
+        SpeciesBL.setFont(new java.awt.Font("Helvetica Neue", 3, 13)); // NOI18N
+        SpeciesBL.setForeground(new java.awt.Color(255, 255, 255));
         SpeciesBL.setText("Species");
+        panel1.add(SpeciesBL, new org.netbeans.lib.awtextra.AbsoluteConstraints(63, 108, -1, -1));
 
         SpeciesTF.setText("\n");
+        panel1.add(SpeciesTF, new org.netbeans.lib.awtextra.AbsoluteConstraints(63, 137, 330, 36));
 
-        LocationBL.setFont(new java.awt.Font("Helvetica Neue", 1, 13)); // NOI18N
+        LocationBL.setFont(new java.awt.Font("Helvetica Neue", 3, 13)); // NOI18N
+        LocationBL.setForeground(new java.awt.Color(255, 255, 255));
         LocationBL.setText("Location ");
+        panel1.add(LocationBL, new org.netbeans.lib.awtextra.AbsoluteConstraints(63, 200, -1, -1));
 
-        DateBL.setFont(new java.awt.Font("Helvetica Neue", 1, 13)); // NOI18N
+        DateBL.setFont(new java.awt.Font("Helvetica Neue", 3, 13)); // NOI18N
+        DateBL.setForeground(new java.awt.Color(255, 255, 255));
         DateBL.setText("Date ");
+        panel1.add(DateBL, new org.netbeans.lib.awtextra.AbsoluteConstraints(487, 200, -1, -1));
 
         DateTF.setText("\n");
+        panel1.add(DateTF, new org.netbeans.lib.awtextra.AbsoluteConstraints(487, 229, 367, 37));
 
         LocationTF.setText("\n");
+        panel1.add(LocationTF, new org.netbeans.lib.awtextra.AbsoluteConstraints(63, 229, 330, 37));
 
-        ConditionBL.setFont(new java.awt.Font("Helvetica Neue", 1, 13)); // NOI18N
+        ConditionBL.setFont(new java.awt.Font("Helvetica Neue", 3, 13)); // NOI18N
+        ConditionBL.setForeground(new java.awt.Color(255, 255, 255));
         ConditionBL.setText("Condition\n");
+        panel1.add(ConditionBL, new org.netbeans.lib.awtextra.AbsoluteConstraints(487, 108, -1, -1));
 
-        RescueBL.setFont(new java.awt.Font("Helvetica Neue", 1, 13)); // NOI18N
+        RescueBL.setFont(new java.awt.Font("Helvetica Neue", 3, 13)); // NOI18N
+        RescueBL.setForeground(new java.awt.Color(255, 255, 255));
         RescueBL.setText("Rescue Report\n");
+        panel1.add(RescueBL, new org.netbeans.lib.awtextra.AbsoluteConstraints(63, 284, -1, -1));
 
         ResuceTA.setColumns(20);
         ResuceTA.setRows(5);
         jScrollPane1.setViewportView(ResuceTA);
 
+        panel1.add(jScrollPane1, new org.netbeans.lib.awtextra.AbsoluteConstraints(63, 313, 791, -1));
+
         SubmitBtn.setText("Submit\n");
         SubmitBtn.addActionListener(this::SubmitBtnActionPerformed);
+        panel1.add(SubmitBtn, new org.netbeans.lib.awtextra.AbsoluteConstraints(69, 437, -1, -1));
 
         ClearBtn.setText("Clear\n");
         ClearBtn.addActionListener(this::ClearBtnActionPerformed);
+        panel1.add(ClearBtn, new org.netbeans.lib.awtextra.AbsoluteConstraints(227, 437, -1, -1));
 
         ExitBtn.setText("Exit\n");
         ExitBtn.addActionListener(this::ExitBtnActionPerformed);
+        panel1.add(ExitBtn, new org.netbeans.lib.awtextra.AbsoluteConstraints(782, 437, -1, -1));
 
         BackBtn.setText("Back");
         BackBtn.addActionListener(this::BackBtnActionPerformed);
+        panel1.add(BackBtn, new org.netbeans.lib.awtextra.AbsoluteConstraints(591, 437, -1, -1));
 
-        RescueTitle.setFont(new java.awt.Font("Times New Roman", 0, 24)); // NOI18N
+        RescueTitle.setFont(new java.awt.Font("Times New Roman", 0, 36)); // NOI18N
+        RescueTitle.setForeground(new java.awt.Color(255, 255, 255));
         RescueTitle.setText("Wildlife Rescue Report");
+        panel1.add(RescueTitle, new org.netbeans.lib.awtextra.AbsoluteConstraints(300, 30, 360, 40));
 
-        ConditionCB.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "-- Select Condition --", "Healthy", "Injured", "Critical", "Unconscious", "Deceased" }));
+        ConditionCB.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "-- Select Condition --", "Healthy", "Injured", "Critical", "Unconscious", "Deceased", "Trapped" }));
+        panel1.add(ConditionCB, new org.netbeans.lib.awtextra.AbsoluteConstraints(487, 137, 367, 36));
 
-        SearchBL.setFont(new java.awt.Font("Helvetica Neue", 1, 13)); // NOI18N
+        SearchBL.setFont(new java.awt.Font("Helvetica Neue", 3, 13)); // NOI18N
+        SearchBL.setForeground(new java.awt.Color(255, 255, 255));
         SearchBL.setText("Search Rescue Report By ID: ");
+        panel1.add(SearchBL, new org.netbeans.lib.awtextra.AbsoluteConstraints(63, 498, -1, -1));
 
         SearchBtn.setText("Search\n");
         SearchBtn.addActionListener(this::SearchBtnActionPerformed);
+        panel1.add(SearchBtn, new org.netbeans.lib.awtextra.AbsoluteConstraints(679, 495, -1, -1));
 
-        idTF.setText("\n");
+        SearchTF.setText("\n");
+        panel1.add(SearchTF, new org.netbeans.lib.awtextra.AbsoluteConstraints(279, 495, 286, -1));
 
-        javax.swing.GroupLayout panel1Layout = new javax.swing.GroupLayout(panel1);
-        panel1.setLayout(panel1Layout);
-        panel1Layout.setHorizontalGroup(
-            panel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGroup(panel1Layout.createSequentialGroup()
-                .addGap(63, 63, 63)
-                .addGroup(panel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.TRAILING)
-                    .addGroup(javax.swing.GroupLayout.Alignment.LEADING, panel1Layout.createSequentialGroup()
-                        .addGroup(panel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                            .addComponent(LocationBL)
-                            .addComponent(LocationTF, javax.swing.GroupLayout.PREFERRED_SIZE, 330, javax.swing.GroupLayout.PREFERRED_SIZE)
-                            .addComponent(SpeciesBL)
-                            .addComponent(SpeciesTF, javax.swing.GroupLayout.PREFERRED_SIZE, 330, javax.swing.GroupLayout.PREFERRED_SIZE))
-                        .addGap(94, 94, 94)
-                        .addGroup(panel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                            .addComponent(DateTF)
-                            .addGroup(panel1Layout.createSequentialGroup()
-                                .addGroup(panel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                                    .addComponent(ConditionBL)
-                                    .addComponent(DateBL))
-                                .addGap(0, 0, Short.MAX_VALUE))
-                            .addComponent(ConditionCB, 0, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)))
-                    .addGroup(panel1Layout.createSequentialGroup()
-                        .addGap(0, 0, Short.MAX_VALUE)
-                        .addGroup(panel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING, false)
-                            .addComponent(jScrollPane1, javax.swing.GroupLayout.PREFERRED_SIZE, 791, javax.swing.GroupLayout.PREFERRED_SIZE)
-                            .addGroup(panel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.TRAILING)
-                                .addGroup(panel1Layout.createSequentialGroup()
-                                    .addComponent(RescueTitle, javax.swing.GroupLayout.PREFERRED_SIZE, 264, javax.swing.GroupLayout.PREFERRED_SIZE)
-                                    .addGap(277, 277, 277))
-                                .addGroup(panel1Layout.createSequentialGroup()
-                                    .addComponent(RescueBL)
-                                    .addGap(700, 700, 700)))
-                            .addGroup(panel1Layout.createSequentialGroup()
-                                .addComponent(SearchBL)
-                                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                                .addComponent(idTF, javax.swing.GroupLayout.PREFERRED_SIZE, 286, javax.swing.GroupLayout.PREFERRED_SIZE)
-                                .addGap(289, 289, 289)))))
-                .addGap(68, 68, 68))
-            .addGroup(panel1Layout.createSequentialGroup()
-                .addGap(133, 133, 133)
-                .addComponent(SubmitBtn)
-                .addGap(80, 80, 80)
-                .addComponent(ClearBtn)
-                .addGap(136, 136, 136)
-                .addComponent(BackBtn)
-                .addGap(114, 114, 114)
-                .addGroup(panel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                    .addComponent(SearchBtn)
-                    .addComponent(ExitBtn))
-                .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
-        );
-        panel1Layout.setVerticalGroup(
-            panel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGroup(panel1Layout.createSequentialGroup()
-                .addGap(27, 27, 27)
-                .addComponent(RescueTitle, javax.swing.GroupLayout.PREFERRED_SIZE, 40, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addGap(41, 41, 41)
-                .addGroup(panel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
-                    .addComponent(SpeciesBL)
-                    .addComponent(ConditionBL))
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
-                .addGroup(panel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING, false)
-                    .addComponent(SpeciesTF, javax.swing.GroupLayout.DEFAULT_SIZE, 36, Short.MAX_VALUE)
-                    .addComponent(ConditionCB))
-                .addGap(27, 27, 27)
-                .addGroup(panel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
-                    .addComponent(LocationBL)
-                    .addComponent(DateBL))
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
-                .addGroup(panel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING, false)
-                    .addComponent(DateTF, javax.swing.GroupLayout.DEFAULT_SIZE, 37, Short.MAX_VALUE)
-                    .addComponent(LocationTF))
-                .addGap(18, 18, 18)
-                .addComponent(RescueBL)
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
-                .addComponent(jScrollPane1, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addGap(33, 33, 33)
-                .addGroup(panel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
-                    .addComponent(SubmitBtn)
-                    .addComponent(ClearBtn)
-                    .addComponent(BackBtn)
-                    .addComponent(ExitBtn))
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, 38, Short.MAX_VALUE)
-                .addGroup(panel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
-                    .addComponent(SearchBL)
-                    .addComponent(SearchBtn)
-                    .addComponent(idTF, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
-                .addGap(90, 90, 90))
-        );
+        DeleteBL.setFont(new java.awt.Font("Helvetica Neue", 3, 13)); // NOI18N
+        DeleteBL.setForeground(new java.awt.Color(255, 255, 255));
+        DeleteBL.setText("Delete Rescue Record By ID :");
+        panel1.add(DeleteBL, new org.netbeans.lib.awtextra.AbsoluteConstraints(63, 533, -1, -1));
+        panel1.add(DeleteTF, new org.netbeans.lib.awtextra.AbsoluteConstraints(279, 530, 286, -1));
 
-        javax.swing.GroupLayout layout = new javax.swing.GroupLayout(getContentPane());
-        getContentPane().setLayout(layout);
-        layout.setHorizontalGroup(
-            layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addComponent(panel1, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-        );
-        layout.setVerticalGroup(
-            layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addComponent(panel1, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-        );
+        DeleteBtn.setText("Delete");
+        DeleteBtn.addActionListener(this::DeleteBtnActionPerformed);
+        panel1.add(DeleteBtn, new org.netbeans.lib.awtextra.AbsoluteConstraints(679, 530, -1, -1));
+
+        DisplayBtn.setText("Display All");
+        DisplayBtn.addActionListener(this::DisplayBtnActionPerformed);
+        panel1.add(DisplayBtn, new org.netbeans.lib.awtextra.AbsoluteConstraints(396, 437, -1, -1));
+
+        BGImage.setIcon(new javax.swing.ImageIcon(getClass().getResource("/marinewildlife/Conservation.png"))); // NOI18N
+        BGImage.setText("\n");
+        panel1.add(BGImage, new org.netbeans.lib.awtextra.AbsoluteConstraints(0, 0, 920, 610));
+
+        getContentPane().add(panel1, new org.netbeans.lib.awtextra.AbsoluteConstraints(0, 0, -1, -1));
 
         pack();
+        setLocationRelativeTo(null);
     }// </editor-fold>//GEN-END:initComponents
 
     private void BackBtnActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_BackBtnActionPerformed
@@ -328,7 +335,9 @@ public class RescueReportForm extends javax.swing.JFrame {
 
     private void SubmitBtnActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_SubmitBtnActionPerformed
         // TODO add your handling code here
-        // Generate Rescue Report ID
+        
+        // Generate the lowest available Rescue Report ID
+        updateRescueCounter();
         String recordID = String.format("RR%03d", rescueCounter);
 
         // Get user inputs
@@ -356,22 +365,22 @@ public class RescueReportForm extends javax.swing.JFrame {
         }
 
         // Validate date format (DD/MM/YYYY)
-        DateTimeFormatter formatter = DateTimeFormatter
-                .ofPattern("dd/MM/uuuu", Locale.UK)
-                .withResolverStyle(ResolverStyle.STRICT);
+        DateTimeFormatter formatter = DateTimeFormatter // "dd/MM/uuuu" represents day/month/year
+                .ofPattern("dd/MM/uuuu", Locale.UK) // Locale.UK sets the UK date conventions
+                .withResolverStyle(ResolverStyle.STRICT); // STRICT ensures that invalid dates are rejected
 
-        try {
+        try { // Try to parse the entered date using the specified format
             LocalDate.parse(date, formatter);
 
-        } catch (DateTimeParseException e) {
+        } catch (DateTimeParseException e) { // Catch an exception if the entered date is invalid or cannot be parsed
 
             JOptionPane.showMessageDialog(this,
                     "Invalid date! Please use DD/MM/YYYY (e.g. 27/11/2026).");
-            return;
+            return; // Stop the method if the date is invalid
         }
 
-        // Create RescueReport object
-        RescueReport rescue = new RescueReport();
+        // Create RescueReportClass object
+        RescueReportClass rescue = new RescueReportClass();
 
         // Use setters to store information
         rescue.setRecordID(recordID);
@@ -390,8 +399,9 @@ public class RescueReportForm extends javax.swing.JFrame {
         ResuceTA.append(rescue.getDetails()
                 + "\n-----------------------------\n");
 
-        // Save ArrayList into dat file
-        saveRescueData();
+        
+        saveRescueData();// Save ArrayList into dat file
+        saveRescueText();
 
         // Confirmation message
         JOptionPane.showMessageDialog(this,
@@ -401,59 +411,128 @@ public class RescueReportForm extends javax.swing.JFrame {
 
     private void ClearBtnActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_ClearBtnActionPerformed
         // TODO add your handling code here:
-        // Reset input fields
-        SpeciesTF.setText("Enter a species");
-        SpeciesTF.setForeground(Color.GRAY);
+        SpeciesTF.setText("");
+        LocationTF.setText("");
+        DateTF.setText("");
 
-        LocationTF.setText("Enter a location");
-        LocationTF.setForeground(Color.GRAY);
+        ConditionCB.setSelectedIndex(0); // Reset the Condition combo box to its default selection
 
-        DateTF.setText("DD/MM/YYYY");
-        DateTF.setForeground(Color.GRAY);
+        SearchTF.setText("");
+        DeleteTF.setText("");
 
-        idTF.setText("Enter Rescue ID");
-        idTF.setForeground(Color.GRAY);
-
-        // Reset condition
-        ConditionCB.setSelectedIndex(0);
-
-        // Return cursor to Species field
-        SpeciesTF.requestFocus();
+        ResuceTA.setText("");
     }//GEN-LAST:event_ClearBtnActionPerformed
 
     private void SearchBtnActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_SearchBtnActionPerformed
         // TODO add your handling code here:
         // Get the ID entered by the user
-        String searchID = idTF.getText().trim();
+        String searchID = SearchTF.getText().trim();
 
-        // Validate empty search field
+        // Check if the search field is empty
         if (searchID.isEmpty() || searchID.equals("Enter Rescue ID")) {
             JOptionPane.showMessageDialog(this,
-                    "Please enter a Rescue Report ID.");
-            return;
+                    "Please enter a Rescue ID.");
+            return; // Stop the method if the search field is empty
         }
 
-        // Search for the record in ArrayList
-        boolean found = false;
+        // Clear previous search result
+        ResuceTA.setText("");
 
-        for (RescueReport rescue : rescueList) {
+        // Search through the ArrayList
+        for (RescueReportClass rescue : rescueList) {
 
             if (rescue.getRecordID().equalsIgnoreCase(searchID)) {
 
                 // Display the matching record
                 ResuceTA.setText(rescue.getDetails());
 
-                found = true;
-                break;
+                return; // Stop searching once the matching record is found
+            }
+    }
+    // If no record is found
+    JOptionPane.showMessageDialog(this,
+            "No Rescue Report found with ID: " + searchID);
+    }//GEN-LAST:event_SearchBtnActionPerformed
+
+    private void DisplayBtnActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_DisplayBtnActionPerformed
+        // TODO add your handling code here:
+        
+        // Clear previous display
+        ResuceTA.setText("");
+
+        // Loop through each RescueReportClass object in the ArrayList
+        for (RescueReportClass rescue : rescueList) {
+            // Display each rescue report's details in the text area
+            ResuceTA.append(rescue.getDetails()
+                    + "\n-----------------------------\n");
+        }
+
+        // Check if the list is empty
+        if (rescueList.isEmpty()) {
+            JOptionPane.showMessageDialog(this,
+                    "No rescue reports available.");
+        }
+    }//GEN-LAST:event_DisplayBtnActionPerformed
+
+    private void DeleteBtnActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_DeleteBtnActionPerformed
+        // TODO add your handling code here:
+        
+        // Get the Rescue ID entered by the user
+        String deleteID = DeleteTF.getText().trim();
+
+        // Validate the input
+        if (deleteID.isEmpty() || deleteID.equals("Enter Rescue ID")) {
+
+            JOptionPane.showMessageDialog(this,
+                    "Please enter a Rescue ID.");
+            return;
+        }
+
+        // Search through the ArrayList
+        for (int i = 0; i < rescueList.size(); i++) {
+
+            if (rescueList.get(i).getRecordID().equalsIgnoreCase(deleteID)) {
+
+                // Ask for confirmation
+                int confirm = JOptionPane.showConfirmDialog(this,
+                        "Are you sure you want to delete this rescue report?",
+                        "Delete Confirmation",
+                        JOptionPane.YES_NO_OPTION);
+
+                if (confirm == JOptionPane.YES_OPTION) {
+
+                    // Remove the record
+                    rescueList.remove(i);
+                    
+                    // Update the ID counter
+                    updateRescueCounter();
+
+                    // Save updated ArrayList
+                    saveRescueData();
+                    saveRescueText();
+
+                    JOptionPane.showMessageDialog(this,
+                            "Rescue Report deleted successfully!");
+
+                    // Refresh the display
+                    ResuceTA.setText("");
+
+                    for (RescueReportClass rescue : rescueList) {
+
+                        ResuceTA.append(rescue.getDetails()
+                                + "\n-----------------------------\n");
+                    }
+                }
+
+                return;
             }
         }
 
-        // If record does not exist
-        if (!found) {
-            JOptionPane.showMessageDialog(this,
-                    "No Rescue Report found with ID: " + searchID);
-        }
-    }//GEN-LAST:event_SearchBtnActionPerformed
+        // If no matching ID exists
+        JOptionPane.showMessageDialog(this,
+                "No Rescue Report found with ID: " + deleteID);
+
+    }//GEN-LAST:event_DeleteBtnActionPerformed
 
     /**
      * @param args the command line arguments
@@ -481,12 +560,17 @@ public class RescueReportForm extends javax.swing.JFrame {
     }
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
+    private javax.swing.JLabel BGImage;
     private javax.swing.JButton BackBtn;
     private javax.swing.JButton ClearBtn;
     private javax.swing.JLabel ConditionBL;
     private javax.swing.JComboBox<String> ConditionCB;
     private javax.swing.JLabel DateBL;
     private javax.swing.JTextField DateTF;
+    private javax.swing.JLabel DeleteBL;
+    private javax.swing.JButton DeleteBtn;
+    private javax.swing.JTextField DeleteTF;
+    private javax.swing.JButton DisplayBtn;
     private javax.swing.JButton ExitBtn;
     private javax.swing.JLabel LocationBL;
     private javax.swing.JTextField LocationTF;
@@ -495,10 +579,10 @@ public class RescueReportForm extends javax.swing.JFrame {
     private javax.swing.JTextArea ResuceTA;
     private javax.swing.JLabel SearchBL;
     private javax.swing.JButton SearchBtn;
+    private javax.swing.JTextField SearchTF;
     private javax.swing.JLabel SpeciesBL;
     private javax.swing.JTextField SpeciesTF;
     private javax.swing.JButton SubmitBtn;
-    private javax.swing.JTextField idTF;
     private javax.swing.JScrollPane jScrollPane1;
     private java.awt.Panel panel1;
     // End of variables declaration//GEN-END:variables

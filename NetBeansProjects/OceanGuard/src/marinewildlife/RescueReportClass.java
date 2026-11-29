@@ -8,17 +8,17 @@ package marinewildlife;
  *
  * @author Soe
  */
-public class RescueReport extends ConservationRecord {
+public class RescueReportClass extends ConservationRecordParentClass {
     private String condition;
 
     // Constructor
 
-    public RescueReport() {
+    public RescueReportClass() {
     }
     
     
 
-    public RescueReport(String condition, String recordID, String species, String location, String date) {
+    public RescueReportClass(String condition, String recordID, String species, String location, String date) {
         super(recordID, species, location, date);
         this.condition = condition;
     }

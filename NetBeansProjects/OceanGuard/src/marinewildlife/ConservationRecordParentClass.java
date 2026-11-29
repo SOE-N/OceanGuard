@@ -9,7 +9,7 @@ import java.io.Serializable;
  *
  * @author Soe
  */
-public class ConservationRecord implements Serializable{
+public class ConservationRecordParentClass implements Serializable{
     // Common attributes shared by both child classes
     private String recordID;
     private String species;
@@ -18,11 +18,11 @@ public class ConservationRecord implements Serializable{
 
     // Constructor
 
-    public ConservationRecord() {
+    public ConservationRecordParentClass() {
     }
     
     
-    public ConservationRecord(String recordID, String species,String location, String date) {
+    public ConservationRecordParentClass(String recordID, String species,String location, String date) {
         this.recordID = recordID;
         this.species = species;
         this.location = location;
