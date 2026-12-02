@@ -24,7 +24,7 @@ public class RescueReportForm extends javax.swing.JFrame {
     
     private int rescueCounter = 1; // Counter used to generate unique Rescue Report IDs
 
-    private ArrayList<RescueReportClass> rescueList = new ArrayList<>(); // ArrayList used to store all RescueReportClass objects
+    private ArrayList<RescueReport> rescueList = new ArrayList<>(); // ArrayList used to store all RescueReport objects
 
     private final String FILE_NAME = "rescueReport.dat"; // File name used to save and load rescue reports in binary format
     private final String TEXT_FILE = "rescueReport.txt"; // File name used to save rescue reports in text format
@@ -74,7 +74,7 @@ public class RescueReportForm extends javax.swing.JFrame {
         // Try-with-resources automatically closes the writer after use
         try (PrintWriter writer = new PrintWriter(new FileWriter(TEXT_FILE))) {
 
-            for (RescueReportClass rescue : rescueList) {
+            for (RescueReport rescue : rescueList) {
 
                 writer.println(rescue.getDetails()); // Write the rescue report details into the TXT file
                 writer.println("-----------------------------");
@@ -101,8 +101,8 @@ public class RescueReportForm extends javax.swing.JFrame {
         try (ObjectInputStream input =
                 new ObjectInputStream(new FileInputStream(FILE_NAME))) {
 
-            // Read the saved data and restore the RescueReportClass ArrayList
-            rescueList = (ArrayList<RescueReportClass>) input.readObject();
+            // Read the saved data and restore the RescueReport ArrayList
+            rescueList = (ArrayList<RescueReport>) input.readObject();
 
             // Update the counter to find the next available Rescue Report ID
             updateRescueCounter();
@@ -121,7 +121,7 @@ public class RescueReportForm extends javax.swing.JFrame {
     // Method to check whether a Rescue Report ID already exists   
     private boolean isDuplicateID(String recordID) {
 
-        for (RescueReportClass rescue : rescueList) {
+        for (RescueReport rescue : rescueList) {
 
             if (rescue.getRecordID().equalsIgnoreCase(recordID)) {
                 return true;
@@ -379,8 +379,8 @@ public class RescueReportForm extends javax.swing.JFrame {
             return; // Stop the method if the date is invalid
         }
 
-        // Create RescueReportClass object
-        RescueReportClass rescue = new RescueReportClass();
+        // Create RescueReport object
+        RescueReport rescue = new RescueReport();
 
         // Use setters to store information
         rescue.setRecordID(recordID);
@@ -439,7 +439,7 @@ public class RescueReportForm extends javax.swing.JFrame {
         ResuceTA.setText("");
 
         // Search through the ArrayList
-        for (RescueReportClass rescue : rescueList) {
+        for (RescueReport rescue : rescueList) {
 
             if (rescue.getRecordID().equalsIgnoreCase(searchID)) {
 
@@ -460,8 +460,8 @@ public class RescueReportForm extends javax.swing.JFrame {
         // Clear previous display
         ResuceTA.setText("");
 
-        // Loop through each RescueReportClass object in the ArrayList
-        for (RescueReportClass rescue : rescueList) {
+        // Loop through each RescueReport object in the ArrayList
+        for (RescueReport rescue : rescueList) {
             // Display each rescue report's details in the text area
             ResuceTA.append(rescue.getDetails()
                     + "\n-----------------------------\n");
@@ -517,7 +517,7 @@ public class RescueReportForm extends javax.swing.JFrame {
                     // Refresh the display
                     ResuceTA.setText("");
 
-                    for (RescueReportClass rescue : rescueList) {
+                    for (RescueReport rescue : rescueList) {
 
                         ResuceTA.append(rescue.getDetails()
                                 + "\n-----------------------------\n");

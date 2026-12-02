@@ -24,9 +24,9 @@ public class VolunteerForm extends javax.swing.JFrame {
      */
     
     
-    private int volunteerCounter = 1; // Counter used to generate unique VolunteerClass IDs
+    private int volunteerCounter = 1; // Counter used to generate unique Volunteer IDs
     
-    private ArrayList<VolunteerClass> volunteerList = new ArrayList<>(); // ArrayList to store all registered VolunteerClass objects
+    private ArrayList<Volunteer> volunteerList = new ArrayList<>(); // ArrayList to store all registered Volunteer objects
   
     private final String FILE_NAME = "volunteer.dat"; // File name used to save and load volunteer records in binary format
 
@@ -71,7 +71,7 @@ public class VolunteerForm extends javax.swing.JFrame {
         try (PrintWriter writer =
                 new PrintWriter(new FileWriter(TEXT_FILE))) {
 
-            for (VolunteerClass volunteer : volunteerList) {
+            for (Volunteer volunteer : volunteerList) {
                 // Write the volunteer details into the TXT file
                 writer.println(volunteer.getDetails());
                 writer.println("--------------------------------");
@@ -99,7 +99,7 @@ public class VolunteerForm extends javax.swing.JFrame {
                 new ObjectInputStream(new FileInputStream(FILE_NAME))) {
 
             // Restore the volunteer ArrayList
-            volunteerList = (ArrayList<VolunteerClass>) ois.readObject();
+            volunteerList = (ArrayList<Volunteer>) ois.readObject();
 
             // Update the volunteer ID counter to avoid duplicate IDs
             updateVolunteerCounter();
@@ -145,11 +145,11 @@ public class VolunteerForm extends javax.swing.JFrame {
         });
     }
     
-    // Method used to check whether a VolunteerClass ID already exists
+    // Method used to check whether a Volunteer ID already exists
     private boolean isDuplicateID(String volunteerID) {
 
-        for (VolunteerClass volunteer : volunteerList) {
-            // Compare the existing VolunteerClass ID with the given ID
+        for (Volunteer volunteer : volunteerList) {
+            // Compare the existing Volunteer ID with the given ID
             if (volunteer.getVolunteerID().equalsIgnoreCase(volunteerID)) {
                 return true; // Return true if the ID already exists
             }
@@ -158,7 +158,7 @@ public class VolunteerForm extends javax.swing.JFrame {
         return false;
     }
     
-    // Method used to find the lowest available VolunteerClass ID
+    // Method used to find the lowest available Volunteer ID
     private void updateVolunteerCounter() {
 
         volunteerCounter = 1; // Reset the counter to start checking from 1
@@ -389,7 +389,7 @@ public class VolunteerForm extends javax.swing.JFrame {
 
     private void SubmitBtnActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_SubmitBtnActionPerformed
         // TODO add your handling code here:
-        // Generate the lowest available VolunteerClass ID
+        // Generate the lowest available Volunteer ID
         updateVolunteerCounter();
         String volunteerID = String.format("VR%03d", volunteerCounter);
 
@@ -427,8 +427,8 @@ public class VolunteerForm extends javax.swing.JFrame {
             return;
         }
 
-        // Create a new VolunteerClass object
-        VolunteerClass volunteer = new VolunteerClass();
+        // Create a new Volunteer object
+        Volunteer volunteer = new Volunteer();
 
         // Set volunteer information
         volunteer.setVolunteerID(volunteerID);
@@ -465,7 +465,7 @@ public class VolunteerForm extends javax.swing.JFrame {
 
     private void SearchBtnActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_SearchBtnActionPerformed
         // TODO add your handling code here:
-        // Get VolunteerClass ID from search field
+        // Get Volunteer ID from search field
         String searchID = SearchTF.getText().trim();
 
         // Validate search field
@@ -480,7 +480,7 @@ public class VolunteerForm extends javax.swing.JFrame {
 
 
         // Search volunteer in ArrayList
-        for (VolunteerClass volunteer : volunteerList) {
+        for (Volunteer volunteer : volunteerList) {
 
             if (volunteer.getVolunteerID().equalsIgnoreCase(searchID)) {
 
@@ -500,7 +500,7 @@ public class VolunteerForm extends javax.swing.JFrame {
 
     private void DeleteBtnActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_DeleteBtnActionPerformed
         // TODO add your handling code here:
-         // Get VolunteerClass ID
+         // Get Volunteer ID
         String deleteID = DeleteTF.getText().trim();
 
         // Validate input
@@ -513,7 +513,7 @@ public class VolunteerForm extends javax.swing.JFrame {
         // Search for volunteer
         for (int i = 0; i < volunteerList.size(); i++) {
 
-            VolunteerClass volunteer = volunteerList.get(i);
+            Volunteer volunteer = volunteerList.get(i);
 
             if (volunteer.getVolunteerID().equalsIgnoreCase(deleteID)) {
 
@@ -539,7 +539,7 @@ public class VolunteerForm extends javax.swing.JFrame {
                     // Refresh registered volunteer display
                     VolunteerTA.setText("");
 
-                    for (VolunteerClass v : volunteerList) {
+                    for (Volunteer v : volunteerList) {
                         VolunteerTA.append(v.getDetails() + "\n\n");
                     }
 
@@ -551,7 +551,7 @@ public class VolunteerForm extends javax.swing.JFrame {
             }
         }
 
-        // VolunteerClass not found
+        // Volunteer not found
         JOptionPane.showMessageDialog(this,
                 "Volunteer ID not found.");
     }//GEN-LAST:event_DeleteBtnActionPerformed
@@ -569,7 +569,7 @@ public class VolunteerForm extends javax.swing.JFrame {
         }
 
         // Display all volunteers
-        for (VolunteerClass volunteer : volunteerList) {
+        for (Volunteer volunteer : volunteerList) {
             VolunteerTA.append(volunteer.getDetails() + "\n\n");
         }
     }//GEN-LAST:event_DisplayBtnActionPerformed
