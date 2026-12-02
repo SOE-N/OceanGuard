@@ -3,12 +3,10 @@
  * Click nbfs://nbhost/SystemFileSystem/Templates/GUIForms/JFrame.java to edit this template
  */
 package marinewildlife;
-import javax.swing.*;
-import java.awt.*;
 import mainmenu.MainMenu;
 /**
  *
- * @author travislixx
+ * @author Soe
  */
 public class WildlifeUI extends javax.swing.JFrame {
     

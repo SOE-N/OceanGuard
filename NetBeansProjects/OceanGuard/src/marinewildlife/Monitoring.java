@@ -10,21 +10,21 @@ package marinewildlife;
  */
 
 
-public class MonitoringClass extends ConservationRecordParentClass{
+public class Monitoring extends ConservationRecord{
     private int numberSeen;
     private String behaviour;
     private String description;
 
-    public MonitoringClass() {
+    public Monitoring() {
     }
 
-    public MonitoringClass(int numberSeen, String behaviour, String description) {
+    public Monitoring(int numberSeen, String behaviour, String description) {
         this.numberSeen = numberSeen;
         this.behaviour = behaviour;
         this.description = description;
     }
 
-    public MonitoringClass(int numberSeen, String behaviour, String description, String recordID, String species, String location, String date) {
+    public Monitoring(int numberSeen, String behaviour, String description, String recordID, String species, String location, String date) {
         super(recordID, species, location, date);
         this.numberSeen = numberSeen;
         this.behaviour = behaviour;
@@ -62,11 +62,4 @@ public class MonitoringClass extends ConservationRecordParentClass{
     public String toString() {
         return "Monitoring{" + "numberSeen=" + numberSeen + ", behaviour=" + behaviour + ", description=" + description + '}';
     }
-    
-    
-    
-    
-    
-
-
 }

@@ -3,33 +3,29 @@
  * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
  */
 package marinewildlife;
+
 import java.io.Serializable;
 
-/**
- *
- * @author Soe
- */
-public class ConservationRecordParentClass implements Serializable{
-    // Common attributes shared by both child classes
+public abstract class ConservationRecord implements Serializable, Displayable  {
+
     private String recordID;
     private String species;
     private String location;
     private String date;
 
-    // Constructor
-
-    public ConservationRecordParentClass() {
+    public ConservationRecord() {
     }
-    
-    
-    public ConservationRecordParentClass(String recordID, String species,String location, String date) {
+
+    public ConservationRecord(String recordID, String species,
+            String location, String date) {
+
         this.recordID = recordID;
         this.species = species;
         this.location = location;
         this.date = date;
     }
 
-    // Getters
+    
     public String getRecordID() {
         return recordID;
     }
@@ -46,7 +42,7 @@ public class ConservationRecordParentClass implements Serializable{
         return date;
     }
 
-    // Setters
+    
     public void setRecordID(String recordID) {
         this.recordID = recordID;
     }
@@ -63,19 +59,19 @@ public class ConservationRecordParentClass implements Serializable{
         this.date = date;
     }
 
-    @Override
-    public String toString() {
-        return "ConservationRecord{" + "recordID=" + recordID + ", species=" + species + ", location=" + location + ", date=" + date + '}';
-    }
-    
-    
-
-    // Display common record details
     public String getDetails() {
         return "Record ID: " + recordID
                 + "\nSpecies: " + species
                 + "\nLocation: " + location
                 + "\nDate: " + date;
     }
-    
+
+    @Override
+    public String toString() {
+        return "ConservationRecord{"
+                + "recordID=" + recordID
+                + ", species=" + species
+                + ", location=" + location
+                + ", date=" + date + '}';
+    }
 }

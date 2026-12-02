@@ -11,7 +11,7 @@ package marinewildlife;
 
 import java.io.Serializable;
 
-public class VolunteerClass implements Serializable{
+public class Volunteer implements Serializable, Displayable{
 
     // Attributes
     private String volunteerID;
@@ -24,10 +24,10 @@ public class VolunteerClass implements Serializable{
     private String availability;
     private String duration;
 
-    public VolunteerClass() {
+    public Volunteer() {
     }
 
-    public VolunteerClass(String volunteerID, String firstName, String lastName, String email, String phone, String address, String interest, String availability, String duration) {
+    public Volunteer(String volunteerID, String firstName, String lastName, String email, String phone, String address, String interest, String availability, String duration) {
         this.volunteerID = volunteerID;
         this.firstName = firstName;
         this.lastName = lastName;

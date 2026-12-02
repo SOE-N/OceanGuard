@@ -8,7 +8,6 @@ package marinewildlife;
  *
  * @author Soe
  */
-import java.io.*;
 import java.awt.*;
 import javax.swing.*;
 import java.time.LocalDate;
@@ -19,10 +18,10 @@ import java.util.Locale;
 import java.util.ArrayList;
 
 public class MonitoringForm extends javax.swing.JFrame {
-    private int monitoringCounter = 1;  // Counter used to generate unique MonitoringClass Record IDs
-    private ArrayList<MonitoringClass> monitoringList = new ArrayList<>(); // ArrayList used to store all MonitoringClass objects
-    private final String FILE_NAME = "monitoring.dat"; // File name used to save and load monitoring records in binary format
-    private final String TEXT_FILE = "monitoring.txt"; // File name used to save monitoring records in text format
+    private int monitoringCounter = 1;  // Counter used to generate unique Monitoring Record IDs
+    private ArrayList<Monitoring> monitoringList = new ArrayList<>(); // ArrayList used to store all Monitoring objects
+    
+    private ConservationIOManager io = new ConservationIOManager();
     
     
     private static final java.util.logging.Logger logger = java.util.logging.Logger.getLogger(MonitoringForm.class.getName());
@@ -44,8 +43,12 @@ public class MonitoringForm extends javax.swing.JFrame {
         addPlaceholder(SearchTF, "Enter Monitoring Record ID");
         addPlaceholder(DeleteTF, "Enter Monitoring Record ID");
         
-        // Load previously saved monitoring records from the DAT file
-        loadMonitoringData();
+        monitoringList = io.loadMonitoring();
+
+        updateMonitoringCounter();
+
+        MonitoringTA.setText("");
+       
        
 
     }
@@ -80,78 +83,12 @@ public class MonitoringForm extends javax.swing.JFrame {
         });
     }
     
-    // Method to save monitoring records into a DAT file
-    private void saveMonitoringData() {
-            // Create an ObjectOutputStream to write Java objects into the file
-            // FileOutputStream opens the file specified by FILE_NAME
-            // Try-with-resources automatically closes the stream after use
-            try (java.io.ObjectOutputStream output =new java.io.ObjectOutputStream(new java.io.FileOutputStream(FILE_NAME))) {
-                // Write the monitoring ArrayList into the DAT file
-                output.writeObject(monitoringList);
-            
-
-            } catch (java.io.IOException e) {
-                JOptionPane.showMessageDialog(this,
-                        "Error saving records: " + e.getMessage());
-            }
-        }
     
-    // Method to save monitoring records into a TXT file
-    private void saveMonitoringText() {
-        // Create a PrintWriter to write text into the file
-        // TEXT_FILE specifies the name of the file
-        // Try-with-resources automatically closes the writer after use
-        try (PrintWriter writer = new PrintWriter(TEXT_FILE)) {
-            // Loop through each MonitoringClass object in the ArrayList
-            for (MonitoringClass monitoring : monitoringList) {
-                // Write details into the TXT file
-                writer.println(monitoring.getDetails());
-                writer.println("Number Seen: " + monitoring.getNumberSeen());
-                writer.println("Behaviour: " + monitoring.getBehaviour());
-                writer.println("Description: " + monitoring.getDescription());
-                writer.println("-----------------------------");
-            }
-
-        } catch (IOException e) { // used to catch and handle errors that may happen while working with files
-            JOptionPane.showMessageDialog(this,
-                    "Error saving TXT file: " + e.getMessage());
-        }
-    }
     
-    // Method to load previously saved monitoring records from the DAT file
-    private void loadMonitoringData() {
-        // Create a File object using the file name
-        java.io.File file = new java.io.File(FILE_NAME);
-
-        // Check whether the DAT file exists
-        if (!file.exists()) {
-            return;
-        }
-
-        try (java.io.ObjectInputStream input =
-                new java.io.ObjectInputStream(
-                        new java.io.FileInputStream(FILE_NAME))) {
-
-            // Restore the saved MonitoringClass ArrayList
-            monitoringList = (ArrayList<MonitoringClass>) input.readObject();
-
-            // Find the next available MonitoringClass Record ID
-            updateMonitoringCounter();
-
-            // Keep the text area empty when the form opens
-            MonitoringTA.setText("");
-
-        } catch (java.io.IOException | ClassNotFoundException e) {
-
-            JOptionPane.showMessageDialog(this,
-                    "Error loading records: " + e.getMessage());
-        }
-    }
-    
-    // Method to check whether a MonitoringClass Record ID already exists
+    // Method to check whether a Monitoring Record ID already exists
     private boolean isDuplicateID(String recordID) {
 
-        for (MonitoringClass monitoring : monitoringList) {
+        for (Monitoring monitoring : monitoringList) {
             // Compare the existing Record ID with the given ID
             // Ignore uppercase and lowercase differences
             if (monitoring.getRecordID().equalsIgnoreCase(recordID)) {
@@ -162,7 +99,7 @@ public class MonitoringForm extends javax.swing.JFrame {
         return false;
     }
     
-    // Method used to find the lowest available MonitoringClass Record ID
+    // Method used to find the lowest available Monitoring Record ID
     private void updateMonitoringCounter() {
 
         monitoringCounter = 1; // Reset the counter to start checking from 1
@@ -420,7 +357,7 @@ public class MonitoringForm extends javax.swing.JFrame {
             return;
         }
        
-        MonitoringClass monitoring = new MonitoringClass();   // Create MonitoringClass object
+        Monitoring monitoring = new Monitoring();   // Create Monitoring object
 
         // Use setters to store information
         monitoring.setRecordID(recordID);
@@ -435,8 +372,7 @@ public class MonitoringForm extends javax.swing.JFrame {
         
         monitoringCounter++; // Increment counter for the next record
         
-        saveMonitoringData();
-        saveMonitoringText();
+        io.saveMonitoring(monitoringList);
         
         JOptionPane.showMessageDialog(this,
         "Monitoring record submitted successfully!\nRecord ID: " + recordID);
@@ -488,8 +424,8 @@ public class MonitoringForm extends javax.swing.JFrame {
         // Clear the previous search result from the text area
         MonitoringTA.setText("");
 
-        // Loop through the MonitoringClass ArrayList to find the requested record
-        for (MonitoringClass monitoring : monitoringList) {
+        // Loop through the Monitoring ArrayList to find the requested record
+        for (Monitoring monitoring : monitoringList) {
             // Compare the stored Record ID with the ID entered by the user
             // Ignore uppercase and lowercase differences
             if (monitoring.getRecordID().equalsIgnoreCase(searchID)) {
@@ -513,7 +449,7 @@ public class MonitoringForm extends javax.swing.JFrame {
 
     private void DeleteBtnActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_DeleteBtnActionPerformed
         // TODO add your handling code here:
-        // Get the MonitoringClass Record ID
+        // Get the Monitoring Record ID
         String deleteID = DeleteTF.getText().trim();
 
         if (deleteID.isEmpty() || deleteID.equals("Enter Monitoring Record ID")) {
@@ -522,7 +458,7 @@ public class MonitoringForm extends javax.swing.JFrame {
             return;
         }
         
-        // Loop through the MonitoringClass ArrayList using an index i
+        // Loop through the Monitoring ArrayList using an index i
         for (int i = 0; i < monitoringList.size(); i++) {
             
             // Check whether the current record ID matches the entered ID
@@ -537,18 +473,18 @@ public class MonitoringForm extends javax.swing.JFrame {
                 if (confirm == JOptionPane.YES_OPTION) {
 
                     monitoringList.remove(i); // Remove the matching record from the ArrayList
-                    updateMonitoringCounter(); // Update the counter to find the lowest available MonitoringClass ID
+                    updateMonitoringCounter(); // Update the counter to find the lowest available Monitoring ID
+                    
+                    io.saveMonitoring(monitoringList);
 
-                    // Save the updated records into both DAT and TXT files
-                    saveMonitoringData();
-                    saveMonitoringText();
+                    
 
                     JOptionPane.showMessageDialog(this,
                             "Monitoring record deleted successfully!");
 
                     MonitoringTA.setText("");
                     // Display the remaining records
-                    for (MonitoringClass monitoring : monitoringList) {
+                    for (Monitoring monitoring : monitoringList) {
                         // Display each remaining monitoring record
                         MonitoringTA.append(monitoring.getDetails()
                                 + "\nNumber Seen: " + monitoring.getNumberSeen()
@@ -573,7 +509,7 @@ public class MonitoringForm extends javax.swing.JFrame {
         MonitoringTA.setText("");
 
         // Display each monitoring record's details
-        for (MonitoringClass monitoring : monitoringList) {
+        for (Monitoring monitoring : monitoringList) {
 
             MonitoringTA.append(monitoring.getDetails()
                 + "\nNumber Seen: " + monitoring.getNumberSeen()
