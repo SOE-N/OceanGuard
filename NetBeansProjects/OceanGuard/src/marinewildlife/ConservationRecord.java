@@ -59,6 +59,7 @@ public abstract class ConservationRecord implements Serializable, Displayable  {
         this.date = date;
     }
 
+    @Override
     public String getDetails() {
         return "Record ID: " + recordID
                 + "\nSpecies: " + species

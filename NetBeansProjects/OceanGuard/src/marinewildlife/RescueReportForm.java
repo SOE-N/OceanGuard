@@ -25,10 +25,8 @@ public class RescueReportForm extends javax.swing.JFrame {
     private int rescueCounter = 1; // Counter used to generate unique Rescue Report IDs
 
     private ArrayList<RescueReport> rescueList = new ArrayList<>(); // ArrayList used to store all RescueReport objects
-
-    private final String FILE_NAME = "rescueReport.dat"; // File name used to save and load rescue reports in binary format
-    private final String TEXT_FILE = "rescueReport.txt"; // File name used to save rescue reports in text format
     
+    private ConservationIOManager io = new ConservationIOManager();
     private static final java.util.logging.Logger logger = java.util.logging.Logger.getLogger(RescueReportForm.class.getName());
 
     /**
@@ -45,78 +43,15 @@ public class RescueReportForm extends javax.swing.JFrame {
         
         ConditionCB.setSelectedIndex(0); // Set the Condition combo box to its default selection
         ResuceTA.setEditable(false); // Make the text area read-only for displaying rescue reports
-
-        loadRescueData(); // Load previously saved rescue reports from the DAT file
-
-    }
-    
-    // Method to save rescue reports into a DAT file
-    private void saveRescueData() {
         
-        // Create an ObjectOutputStream to write Java objects into the file
-        // FileOutputStream opens the file specified by FILE_NAME
-        // Try-with-resources automatically closes the output stream after use
-        try (ObjectOutputStream output =
-            new ObjectOutputStream(new FileOutputStream(FILE_NAME))) {
+        rescueList = io.loadRescueReports();
+        updateRescueCounter();
+        ResuceTA.setText("");
 
-        output.writeObject(rescueList); // Write the rescue ArrayList into the DAT file
-
-        } catch (IOException e) {
-            JOptionPane.showMessageDialog(this,
-                    "Error saving rescue records: " + e.getMessage());
-        }
-    }
-    
-    // Method to save rescue reports into a TXT file
-    private void saveRescueText() {
         
-        // Open the TXT file for writing
-        // Try-with-resources automatically closes the writer after use
-        try (PrintWriter writer = new PrintWriter(new FileWriter(TEXT_FILE))) {
 
-            for (RescueReport rescue : rescueList) {
-
-                writer.println(rescue.getDetails()); // Write the rescue report details into the TXT file
-                writer.println("-----------------------------");
-            }
-
-        } catch (IOException e) {
-
-            JOptionPane.showMessageDialog(this,
-                    "Error saving TXT file: " + e.getMessage());
-        }
     }
     
-    // Method to load previously saved rescue reports from the DAT file
-    private void loadRescueData() {
-         // Create a File object using the file name
-        File file = new File(FILE_NAME);
-
-        // Check whether the DAT file exists
-        if (!file.exists()) {
-            return;
-        }
-
-        // Create an ObjectInputStream to read saved objects
-        try (ObjectInputStream input =
-                new ObjectInputStream(new FileInputStream(FILE_NAME))) {
-
-            // Read the saved data and restore the RescueReport ArrayList
-            rescueList = (ArrayList<RescueReport>) input.readObject();
-
-            // Update the counter to find the next available Rescue Report ID
-            updateRescueCounter();
-
-            // Keep the text area empty when the form opens
-            ResuceTA.setText("");
-
-        } catch (IOException | ClassNotFoundException e) {
-
-            // Display an error message if loading fails
-            JOptionPane.showMessageDialog(this,
-                    "Error loading rescue records: " + e.getMessage());
-        }
-    }
     
     // Method to check whether a Rescue Report ID already exists   
     private boolean isDuplicateID(String recordID) {
@@ -400,8 +335,7 @@ public class RescueReportForm extends javax.swing.JFrame {
                 + "\n-----------------------------\n");
 
         
-        saveRescueData();// Save ArrayList into dat file
-        saveRescueText();
+        io.saveRescueReports(rescueList);
 
         // Confirmation message
         JOptionPane.showMessageDialog(this,
@@ -507,9 +441,7 @@ public class RescueReportForm extends javax.swing.JFrame {
                     // Update the ID counter
                     updateRescueCounter();
 
-                    // Save updated ArrayList
-                    saveRescueData();
-                    saveRescueText();
+                    io.saveRescueReports(rescueList);
 
                     JOptionPane.showMessageDialog(this,
                             "Rescue Report deleted successfully!");

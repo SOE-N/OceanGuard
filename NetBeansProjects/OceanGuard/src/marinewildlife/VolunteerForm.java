@@ -4,7 +4,7 @@
  */
 package marinewildlife;
 
-import java.io.*;
+
 import java.awt.*;
 import javax.swing.*;
 import java.util.ArrayList;
@@ -18,19 +18,19 @@ import java.util.ArrayList;
 public class VolunteerForm extends javax.swing.JFrame {
     
     private static final java.util.logging.Logger logger = java.util.logging.Logger.getLogger(VolunteerForm.class.getName());
+    
+    private int volunteerCounter = 1; // Counter used to generate unique Volunteer IDs
+    
+    private ArrayList<Volunteer> volunteerList = new ArrayList<>(); // ArrayList to store all registered Volunteer objects
+    private ConservationIOManager io = new ConservationIOManager();
 
     /**
      * Creates new form VolunteerForm
      */
     
     
-    private int volunteerCounter = 1; // Counter used to generate unique Volunteer IDs
     
-    private ArrayList<Volunteer> volunteerList = new ArrayList<>(); // ArrayList to store all registered Volunteer objects
   
-    private final String FILE_NAME = "volunteer.dat"; // File name used to save and load volunteer records in binary format
-
-    private final String TEXT_FILE = "volunteer.txt"; // File name used to save volunteer records in text format
     
     public VolunteerForm() {
         initComponents();
@@ -45,75 +45,14 @@ public class VolunteerForm extends javax.swing.JFrame {
         
         // Make the text area read-only for displaying volunteer records
         VolunteerTA.setEditable(false);
+        
+        volunteerList = io.loadVolunteers();
+        updateVolunteerCounter();
+        VolunteerTA.setText("");
 
-        loadVolunteerData(); // Load previously saved volunteer records from the file
+        
     }
     
-    // Method to save volunteer records to a DAT file
-    private void saveVolunteerData() {
-
-        try (ObjectOutputStream oos =
-                new ObjectOutputStream(new FileOutputStream(FILE_NAME))) {
-            // Write the volunteer ArrayList into the DAT file
-            oos.writeObject(volunteerList);
-
-        } catch (IOException e) {
-            // Display an error message if saving fails
-            JOptionPane.showMessageDialog(this,
-                    "Error saving DAT file: " + e.getMessage());
-        }
-    }
-    
-    // Method to save volunteer records into a TXT file
-    private void saveVolunteerText() {
-        // Open the TXT file for writing
-        // Try-with-resources automatically closes the writer after use
-        try (PrintWriter writer =
-                new PrintWriter(new FileWriter(TEXT_FILE))) {
-
-            for (Volunteer volunteer : volunteerList) {
-                // Write the volunteer details into the TXT file
-                writer.println(volunteer.getDetails());
-                writer.println("--------------------------------");
-            }
-
-        } catch (IOException e) { // used to catch and handle errors that may happen while working with files.
-
-            JOptionPane.showMessageDialog(this,
-                    "Error saving TXT file: " + e.getMessage());
-        }
-    }
-    
-    // Method to load previously saved volunteer records from the DAT file
-    private void loadVolunteerData() {
-        // Create a File object using the file name
-        File file = new File(FILE_NAME);
-
-        // Check whether the file exists
-        if (!file.exists()) {
-            return;
-        }
-
-        // Read saved volunteer records from the DAT file
-        try (ObjectInputStream ois =
-                new ObjectInputStream(new FileInputStream(FILE_NAME))) {
-
-            // Restore the volunteer ArrayList
-            volunteerList = (ArrayList<Volunteer>) ois.readObject();
-
-            // Update the volunteer ID counter to avoid duplicate IDs
-            updateVolunteerCounter();
-
-            // Keep the text area empty when the form opens
-            VolunteerTA.setText("");
-
-        } catch (IOException | ClassNotFoundException e) {
-
-            // Display an error message if loading fails
-            JOptionPane.showMessageDialog(this,
-                    "Error loading volunteer data: " + e.getMessage());
-        }
-    }
     
     // Method to add placeholder text to a text field
     private void addPlaceholder(JTextField field, String placeholder) {
@@ -444,9 +383,8 @@ public class VolunteerForm extends javax.swing.JFrame {
         // Add volunteer object to ArrayList
         volunteerList.add(volunteer);
 
-        // Save volunteer records into both files
-        saveVolunteerData();
-        saveVolunteerText();
+        // Save volunteer records into TXT file
+        io.saveVolunteers(volunteerList);
 
         // Increase the counter
         volunteerCounter++;
@@ -532,9 +470,8 @@ public class VolunteerForm extends javax.swing.JFrame {
                     
                     updateVolunteerCounter();
 
-                    // Update both files
-                    saveVolunteerData();
-                    saveVolunteerText();
+                    // Save updated volunteer records into TXT file
+                    io.saveVolunteers(volunteerList);
 
                     // Refresh registered volunteer display
                     VolunteerTA.setText("");
