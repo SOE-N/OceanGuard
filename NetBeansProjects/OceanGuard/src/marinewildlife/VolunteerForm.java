@@ -19,10 +19,9 @@ public class VolunteerForm extends javax.swing.JFrame {
     
     private static final java.util.logging.Logger logger = java.util.logging.Logger.getLogger(VolunteerForm.class.getName());
     
-    private int volunteerCounter = 1; // Counter used to generate unique Volunteer IDs
-    
-    private ArrayList<Volunteer> volunteerList = new ArrayList<>(); // ArrayList to store all registered Volunteer objects
-    private ConservationIOManager io = new ConservationIOManager();
+    private int volunteerCounter = 1;
+
+    private MethodsManager manager = new MethodsManager();
 
     /**
      * Creates new form VolunteerForm
@@ -46,7 +45,7 @@ public class VolunteerForm extends javax.swing.JFrame {
         // Make the text area read-only for displaying volunteer records
         VolunteerTA.setEditable(false);
         
-        volunteerList = io.loadVolunteers();
+       
         updateVolunteerCounter();
         VolunteerTA.setText("");
 
@@ -84,26 +83,16 @@ public class VolunteerForm extends javax.swing.JFrame {
         });
     }
     
-    // Method used to check whether a Volunteer ID already exists
-    private boolean isDuplicateID(String volunteerID) {
-
-        for (Volunteer volunteer : volunteerList) {
-            // Compare the existing Volunteer ID with the given ID
-            if (volunteer.getVolunteerID().equalsIgnoreCase(volunteerID)) {
-                return true; // Return true if the ID already exists
-            }
-        }
-
-        return false;
-    }
+    
     
     // Method used to find the lowest available Volunteer ID
     private void updateVolunteerCounter() {
 
-        volunteerCounter = 1; // Reset the counter to start checking from 1
-        
-        // Keep increasing the counter while the generated ID already exists
-        while (isDuplicateID(String.format("VR%03d", volunteerCounter))) {
+        volunteerCounter = 1;
+
+        while (manager.searchVolunteer(
+                String.format("VR%03d", volunteerCounter)) != null) {
+
             volunteerCounter++;
         }
     }
@@ -237,7 +226,7 @@ public class VolunteerForm extends javax.swing.JFrame {
         AvailabilityCB.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "-- Select Availability --", "Weekdays", "Weekends", "Both Weekdays and Weekends", "Flexible" }));
         jPanel1.add(AvailabilityCB, new org.netbeans.lib.awtextra.AbsoluteConstraints(474, 283, 392, 39));
 
-        DurationCB.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "-- Select Duration --", "1 Month", "3 Month", "6 Month", "1 Year", "Ongoing" }));
+        DurationCB.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "-- Select Duration --", "1 Month", "3 Months", "6 Months", "1 Year", "Ongoing" }));
         jPanel1.add(DurationCB, new org.netbeans.lib.awtextra.AbsoluteConstraints(63, 371, 364, 38));
 
         AddressBL.setFont(new java.awt.Font("Helvetica Neue", 1, 13)); // NOI18N
@@ -307,23 +296,23 @@ public class VolunteerForm extends javax.swing.JFrame {
 
     private void ClearBtnActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_ClearBtnActionPerformed
         // TODO add your handling code here:
-        // Clear input fields
-        FirstNameTF.setText("");
-        LastNameTF.setText("");
-        EmailTF.setText("");
-        PhoneTF.setText("");
-        AddressTF.setText("");
-        SearchTF.setText("");
-        DeleteTF.setText("");
-        VolunteerTA.setText(""); 
-        
-        // Reset all combo boxes to their default selection
+        // Restore placeholder text
+        FirstNameTF.setText("Enter first name");
+        LastNameTF.setText("Enter last name");
+        EmailTF.setText("Enter email address");
+        PhoneTF.setText("Enter phone number");
+        AddressTF.setText("Enter address");
+        SearchTF.setText("Enter Volunteer ID");
+        DeleteTF.setText("Enter Volunteer ID");
+
+        // Reset all combo boxes
         InterestCB.setSelectedIndex(0);
         AvailabilityCB.setSelectedIndex(0);
         DurationCB.setSelectedIndex(0);
-        
-        
-        
+
+        // Clear displayed volunteer records
+        VolunteerTA.setText("");
+
     }//GEN-LAST:event_ClearBtnActionPerformed
 
     private void SubmitBtnActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_SubmitBtnActionPerformed
@@ -380,17 +369,11 @@ public class VolunteerForm extends javax.swing.JFrame {
         volunteer.setAvailability(availability);
         volunteer.setDuration(duration);
 
-        // Add volunteer object to ArrayList
-        volunteerList.add(volunteer);
+        // Add volunteer through MethodsManager
+        manager.addVolunteer(volunteer);
 
-        // Save volunteer records into TXT file
-        io.saveVolunteers(volunteerList);
-
-        // Increase the counter
-        volunteerCounter++;
-
-        // Display volunteer details
-        VolunteerTA.append(volunteer.getDetails() + "\n\n");
+        // Refresh the display
+        DisplayBtnActionPerformed(null);
 
         // Show registration confirmation
         JOptionPane.showMessageDialog(this,
@@ -408,89 +391,83 @@ public class VolunteerForm extends javax.swing.JFrame {
 
         // Validate search field
         if (searchID.isEmpty() || searchID.equals("Enter Volunteer ID")) {
+
             JOptionPane.showMessageDialog(this,
                     "Please enter a Volunteer ID.");
             return;
         }
-        
+
         // Clear previous search results
         VolunteerTA.setText("");
 
+        // Search volunteer through MethodsManager
+        Volunteer volunteer = manager.searchVolunteer(searchID);
 
-        // Search volunteer in ArrayList
-        for (Volunteer volunteer : volunteerList) {
+        if (volunteer != null) {
+            // Display matching volunteer
+            VolunteerTA.setText(volunteer.getDetails());
 
-            if (volunteer.getVolunteerID().equalsIgnoreCase(searchID)) {
+            JOptionPane.showMessageDialog(this,
+                    "Volunteer found!");
 
-                VolunteerTA.setText(volunteer.getDetails());
-
-                JOptionPane.showMessageDialog(this,
-                        "Volunteer found!");
-
-                return;
-            }
+        } else {
+            JOptionPane.showMessageDialog(this,
+                    "Volunteer ID not found.");
         }
-
-        // If no volunteer is found
-        JOptionPane.showMessageDialog(this,
-                "Volunteer ID not found.");
     }//GEN-LAST:event_SearchBtnActionPerformed
 
     private void DeleteBtnActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_DeleteBtnActionPerformed
         // TODO add your handling code here:
-         // Get Volunteer ID
+        // Get Volunteer ID
         String deleteID = DeleteTF.getText().trim();
 
         // Validate input
         if (deleteID.isEmpty() || deleteID.equals("Enter Volunteer ID")) {
+
             JOptionPane.showMessageDialog(this,
                     "Please enter a Volunteer ID.");
             return;
         }
 
         // Search for volunteer
-        for (int i = 0; i < volunteerList.size(); i++) {
+        Volunteer volunteer = manager.searchVolunteer(deleteID);
 
-            Volunteer volunteer = volunteerList.get(i);
+        if (volunteer != null) {
 
-            if (volunteer.getVolunteerID().equalsIgnoreCase(deleteID)) {
+            // Ask for confirmation
+            int confirm = JOptionPane.showConfirmDialog(
+                    this,
+                    "Are you sure you want to delete " + deleteID + "?",
+                    "Delete Confirmation",
+                    JOptionPane.YES_NO_OPTION
+            );
 
-                // Ask for confirmation
-                int confirm = JOptionPane.showConfirmDialog(
-                        this,
-                        "Are you sure you want to delete " + deleteID + "?",
-                        "Delete Confirmation",
-                        JOptionPane.YES_NO_OPTION
-                );
+            if (confirm == JOptionPane.YES_OPTION) {
 
-                if (confirm == JOptionPane.YES_OPTION) {
+                // Delete through MethodsManager
+                if (manager.deleteVolunteer(deleteID)) {
 
-                    // Remove volunteer from ArrayList
-                    volunteerList.remove(i);
-                    
+                    // Update Volunteer ID counter
                     updateVolunteerCounter();
-
-                    // Save updated volunteer records into TXT file
-                    io.saveVolunteers(volunteerList);
-
-                    // Refresh registered volunteer display
-                    VolunteerTA.setText("");
-
-                    for (Volunteer v : volunteerList) {
-                        VolunteerTA.append(v.getDetails() + "\n\n");
-                    }
 
                     JOptionPane.showMessageDialog(this,
                             "Volunteer deleted successfully!");
+
+                    // Refresh registered volunteer display
+                    DisplayBtnActionPerformed(null);
+
+                } else {
+
+                    JOptionPane.showMessageDialog(this,
+                            "Unable to delete volunteer.");
                 }
-
-                return;
             }
-        }
 
-        // Volunteer not found
-        JOptionPane.showMessageDialog(this,
-                "Volunteer ID not found.");
+        } else {
+
+            JOptionPane.showMessageDialog(this,
+                    "Volunteer ID not found.");
+        }
     }//GEN-LAST:event_DeleteBtnActionPerformed
 
     private void DisplayBtnActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_DisplayBtnActionPerformed
@@ -498,16 +475,22 @@ public class VolunteerForm extends javax.swing.JFrame {
         // Clear previous display
         VolunteerTA.setText("");
 
+        // Get all volunteers from MethodsManager
+        ArrayList<Volunteer> records = manager.displayVolunteers();
+
         // Check whether the list is empty
-        if (volunteerList.isEmpty()) {
+        if (records.isEmpty()) {
+
             JOptionPane.showMessageDialog(this,
                     "No registered volunteers found.");
             return;
         }
 
         // Display all volunteers
-        for (Volunteer volunteer : volunteerList) {
-            VolunteerTA.append(volunteer.getDetails() + "\n\n");
+        for (Volunteer volunteer : records) {
+
+            VolunteerTA.append(volunteer.getDetails()
+                    + "\n-----------------------------\n");
         }
     }//GEN-LAST:event_DisplayBtnActionPerformed
 

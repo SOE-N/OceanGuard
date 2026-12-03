@@ -18,14 +18,12 @@ import java.util.Locale;
 import java.util.ArrayList;
 
 public class MonitoringForm extends javax.swing.JFrame {
-    private int monitoringCounter = 1;  // Counter used to generate unique Monitoring Record IDs
-    private ArrayList<Monitoring> monitoringList = new ArrayList<>(); // ArrayList used to store all Monitoring objects
-    
-    private ConservationIOManager io = new ConservationIOManager();
-    
     
     private static final java.util.logging.Logger logger = java.util.logging.Logger.getLogger(MonitoringForm.class.getName());
-
+    
+    private MethodsManager manager = new MethodsManager();
+    private int monitoringCounter = 1;
+    
     /**
      * Creates new form MonitoringForm
      */
@@ -43,14 +41,22 @@ public class MonitoringForm extends javax.swing.JFrame {
         addPlaceholder(SearchTF, "Enter Monitoring Record ID");
         addPlaceholder(DeleteTF, "Enter Monitoring Record ID");
         
-        monitoringList = io.loadMonitoring();
-
         updateMonitoringCounter();
 
         MonitoringTA.setText("");
        
        
 
+    }
+    
+    private void updateMonitoringCounter() {
+
+        monitoringCounter = 1;
+
+        while (manager.isDuplicateMonitoringID(
+                String.format("MR%03d", monitoringCounter))) {
+            monitoringCounter++;
+        }
     }
    
     
@@ -85,31 +91,7 @@ public class MonitoringForm extends javax.swing.JFrame {
     
     
     
-    // Method to check whether a Monitoring Record ID already exists
-    private boolean isDuplicateID(String recordID) {
-
-        for (Monitoring monitoring : monitoringList) {
-            // Compare the existing Record ID with the given ID
-            // Ignore uppercase and lowercase differences
-            if (monitoring.getRecordID().equalsIgnoreCase(recordID)) {
-                return true;
-            }
-        }
-
-        return false;
-    }
     
-    // Method used to find the lowest available Monitoring Record ID
-    private void updateMonitoringCounter() {
-
-        monitoringCounter = 1; // Reset the counter to start checking from 1
-        
-        // Keep increasing the counter while the generated ID already exists
-        while (isDuplicateID(String.format("MR%03d", monitoringCounter))) {
-            monitoringCounter++;
-        }
-    }
-
     /**
      * This method is called from within the constructor to initialize the form.
      * WARNING: Do NOT modify this code. The content of this method is always
@@ -302,105 +284,108 @@ public class MonitoringForm extends javax.swing.JFrame {
 
     private void submitBtnActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_submitBtnActionPerformed
         // TODO add your handling code here:
-        
         try {
-        
-        // Generate the lowest available Rescue Report ID
-        updateMonitoringCounter();
-        String recordID = String.format("MR%03d", monitoringCounter);
-        
-        // Get user inputs
-        String species = speciesTF.getText().trim();
-        String location = locationTF.getText().trim();
-        String date = dateTF.getText().trim();
-        String numberSeenText = numberSeenTF.getText().trim();
-        String behaviour = BehaviorCB.getSelectedItem().toString(); // Get selected behaviour from ComboBox
-        String description = DescriptionTF.getText().trim();
-        
-        // Validate empty fields
-        if (species.isEmpty() || species.equals("Enter species name")
-        || location.isEmpty() || location.equals("Enter location")
-        || numberSeenText.isEmpty() || numberSeenText.equals("Enter number seen")
-        || date.isEmpty() || date.equals("DD/MM/YYYY")
-        || description.isEmpty() || description.equals("Enter description")) {
 
-            JOptionPane.showMessageDialog(this, "Please fill in all fields.");
-            return;
-        }
-        
-        int numberSeen = Integer.parseInt(numberSeenText); // Convert String to int
-        
-        // Validate date format (DD/MM/YYYY)
-        DateTimeFormatter formatter = DateTimeFormatter.ofPattern(
-                "dd/MM/uuuu", Locale.UK)
-                .withResolverStyle(ResolverStyle.STRICT);
+            // Generate the lowest available Monitoring Record ID
+            updateMonitoringCounter();
+            String recordID = String.format("MR%03d", monitoringCounter);
 
-        try { // Try to convert the entered date into a LocalDate object
-            LocalDate parsedDate = LocalDate.parse(date, formatter);
-        } catch (DateTimeParseException e) { // Catch an error if the entered date cannot be parsed into a valid date
+            // Get user inputs
+            String species = speciesTF.getText().trim();
+            String location = locationTF.getText().trim();
+            String date = dateTF.getText().trim();
+            String numberSeenText = numberSeenTF.getText().trim();
+            String behaviour = BehaviorCB.getSelectedItem().toString();
+            String description = DescriptionTF.getText().trim();
+
+            // Validate empty fields
+            if (species.isEmpty() || species.equals("Enter species name")
+                    || location.isEmpty() || location.equals("Enter location")
+                    || numberSeenText.isEmpty() || numberSeenText.equals("Enter number seen")
+                    || date.isEmpty() || date.equals("DD/MM/YYYY")
+                    || description.isEmpty() || description.equals("Enter description")) {
+
+                JOptionPane.showMessageDialog(this,
+                        "Please fill in all fields.");
+                return;
+            }
+
+            // Validate number seen
+            int numberSeen = Integer.parseInt(numberSeenText);
+
+            if (numberSeen <= 0) {
+                JOptionPane.showMessageDialog(this,
+                        "Number seen must be greater than zero.");
+                return;
+            }
+
+            // Validate date format (DD/MM/YYYY)
+            DateTimeFormatter formatter = DateTimeFormatter
+                    .ofPattern("dd/MM/uuuu", Locale.UK)
+                    .withResolverStyle(ResolverStyle.STRICT);
+
+            try {
+                LocalDate.parse(date, formatter);
+
+            } catch (DateTimeParseException e) {
+                JOptionPane.showMessageDialog(this,
+                        "Invalid date! Please use DD/MM/YYYY (e.g. 27/11/2026).");
+                return;
+            }
+
+            // Validate behaviour
+            if (BehaviorCB.getSelectedIndex() == 0) {
+                JOptionPane.showMessageDialog(this,
+                        "Please select a behaviour.");
+                return;
+            }
+
+            // Create Monitoring object
+            Monitoring monitoring = new Monitoring();
+
+            // Use setters to store information
+            monitoring.setRecordID(recordID);
+            monitoring.setSpecies(species);
+            monitoring.setLocation(location);
+            monitoring.setDate(date);
+            monitoring.setNumberSeen(numberSeen);
+            monitoring.setBehaviour(behaviour);
+            monitoring.setDescription(description);
+
+            // Add object through MethodsManager
+            manager.addMonitoring(monitoring);
+
+            // Refresh the display
+            DisplayBtnActionPerformed(null);
+
+            // Confirmation message
             JOptionPane.showMessageDialog(this,
-                    "Invalid date! Please use DD/MM/YYYY (e.g. 27/11/2026).");
-            return;
-        }
-       
-        // Reject negative numbers
-        if (numberSeen < 0) {
+                    "Monitoring record submitted successfully!\nRecord ID: " + recordID);
+
+        } catch (NumberFormatException e) {
+
             JOptionPane.showMessageDialog(this,
-                    "Number seen cannot be negative.");
-            return;
+                    "Please enter a valid number for Number Seen.");
         }
         
-        // Validate behaviour
-        if (BehaviorCB.getSelectedIndex() == 0) {
-            JOptionPane.showMessageDialog(this,
-                    "Please select a behaviour.");
-            return;
-        }
-       
-        Monitoring monitoring = new Monitoring();   // Create Monitoring object
-
-        // Use setters to store information
-        monitoring.setRecordID(recordID);
-        monitoring.setSpecies(species);
-        monitoring.setLocation(location);
-        monitoring.setDate(date);
-        monitoring.setNumberSeen(numberSeen);
-        monitoring.setBehaviour(behaviour);
-        monitoring.setDescription(description);
-        
-        monitoringList.add(monitoring); // Add object to ArrayList
-        
-        monitoringCounter++; // Increment counter for the next record
-        
-        io.saveMonitoring(monitoringList);
-        
-        JOptionPane.showMessageDialog(this,
-        "Monitoring record submitted successfully!\nRecord ID: " + recordID);
-
-        // Use getters to display information
-        MonitoringTA.append(monitoring.getDetails()
-        + "\nNumber Seen: " + monitoring.getNumberSeen()
-        + "\nBehaviour: " + monitoring.getBehaviour()
-        + "\nDescription: " + monitoring.getDescription()
-        + "\n-----------------------------\n");
-
-    } catch (NumberFormatException e) {
-        JOptionPane.showMessageDialog(this,
-                "Please enter a valid number for Number Seen.");
-    }
     }//GEN-LAST:event_submitBtnActionPerformed
 
     private void clearBtnActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_clearBtnActionPerformed
         // TODO add your handling code here:
-        // Clear all volunteer monitoring input fields
-        speciesTF.setText("");
-        locationTF.setText("");
-        dateTF.setText("");
-        numberSeenTF.setText("");
-        DescriptionTF.setText("");
-        BehaviorCB.setSelectedIndex(0); 
-        
-        MonitoringTA.setText(""); // Clear display
+        // Restore placeholders
+        speciesTF.setText("Enter species name");
+        numberSeenTF.setText("Enter number seen");
+        locationTF.setText("Enter location");
+        dateTF.setText("DD/MM/YYYY");
+        DescriptionTF.setText("Enter description");
+        SearchTF.setText("Enter Monitoring Record ID");
+        DeleteTF.setText("Enter Monitoring Record ID");
+
+        // Reset behaviour combo box
+        BehaviorCB.setSelectedIndex(0);
+
+        // Clear display
+        MonitoringTA.setText("");
          
     }//GEN-LAST:event_clearBtnActionPerformed
 
@@ -415,33 +400,31 @@ public class MonitoringForm extends javax.swing.JFrame {
         String searchID = SearchTF.getText().trim();
 
         // Check whether the search field is empty or contains placeholder text
-        if (searchID.isEmpty() || searchID.equals("Enter Monitoring Record ID"))  {
+        if (searchID.isEmpty() || searchID.equals("Enter Monitoring Record ID")) {
             JOptionPane.showMessageDialog(this,
                     "Please enter a Record ID.");
-            return; // Stop the method if the search field is empty
+            return;
         }
-        
-        // Clear the previous search result from the text area
+
+        // Clear the previous search result
         MonitoringTA.setText("");
 
-        // Loop through the Monitoring ArrayList to find the requested record
-        for (Monitoring monitoring : monitoringList) {
-            // Compare the stored Record ID with the ID entered by the user
-            // Ignore uppercase and lowercase differences
-            if (monitoring.getRecordID().equalsIgnoreCase(searchID)) {
+        // Search for the record through MethodsManager
+        Monitoring monitoring = manager.searchMonitoring(searchID);
 
-                // Display the details of the matching monitoring record
-                MonitoringTA.setText(
-                        monitoring.getDetails()
-                        + "\nNumber Seen: " + monitoring.getNumberSeen()
-                        + "\nBehaviour: " + monitoring.getBehaviour()
-                        + "\nDescription: " + monitoring.getDescription());
+        if (monitoring != null) {
 
-                return; // Stop searching once the matching record is found
-            }
+            // Display the details of the matching monitoring record
+            MonitoringTA.setText(
+                    monitoring.getDetails()
+                    + "\nNumber Seen: " + monitoring.getNumberSeen()
+                    + "\nBehaviour: " + monitoring.getBehaviour()
+                    + "\nDescription: " + monitoring.getDescription());
+
+            return;
         }
 
-        
+        // Display message if no matching record is found
         JOptionPane.showMessageDialog(this,
                 "No monitoring record found with ID: " + searchID);
 
@@ -452,75 +435,79 @@ public class MonitoringForm extends javax.swing.JFrame {
         // Get the Monitoring Record ID
         String deleteID = DeleteTF.getText().trim();
 
+        // Validate the input
         if (deleteID.isEmpty() || deleteID.equals("Enter Monitoring Record ID")) {
+
             JOptionPane.showMessageDialog(this,
                     "Please enter a Monitoring ID.");
             return;
         }
-        
-        // Loop through the Monitoring ArrayList using an index i
-        for (int i = 0; i < monitoringList.size(); i++) {
-            
-            // Check whether the current record ID matches the entered ID
-            if (monitoringList.get(i).getRecordID().equalsIgnoreCase(deleteID)) {
-                
-                // Ask the user to confirm before deleting the record
-                int confirm = JOptionPane.showConfirmDialog(this,
-                        "Are you sure you want to delete this record?",
-                        "Delete Confirmation",
-                        JOptionPane.YES_NO_OPTION);
 
-                if (confirm == JOptionPane.YES_OPTION) {
+        // Check whether the record exists
+        Monitoring monitoring = manager.searchMonitoring(deleteID);
 
-                    monitoringList.remove(i); // Remove the matching record from the ArrayList
-                    updateMonitoringCounter(); // Update the counter to find the lowest available Monitoring ID
-                    
-                    io.saveMonitoring(monitoringList);
+        if (monitoring != null) {
 
-                    
+            // Ask the user to confirm before deleting
+            int confirm = JOptionPane.showConfirmDialog(this,
+                    "Are you sure you want to delete this record?",
+                    "Delete Confirmation",
+                    JOptionPane.YES_NO_OPTION);
+
+            if (confirm == JOptionPane.YES_OPTION) {
+
+                // Delete through MethodsManager
+                if (manager.deleteMonitoring(deleteID)) {
+
+                    // Update the ID counter
+                    updateMonitoringCounter();
 
                     JOptionPane.showMessageDialog(this,
                             "Monitoring record deleted successfully!");
 
-                    MonitoringTA.setText("");
-                    // Display the remaining records
-                    for (Monitoring monitoring : monitoringList) {
-                        // Display each remaining monitoring record
-                        MonitoringTA.append(monitoring.getDetails()
-                                + "\nNumber Seen: " + monitoring.getNumberSeen()
-                                + "\nBehaviour: " + monitoring.getBehaviour()
-                                + "\nDescription: " + monitoring.getDescription()
-                                + "\n-----------------------------\n");
-                    }
-                    return; // Stop the method after deleting the record
+                    // Refresh the display
+                    DisplayBtnActionPerformed(null);
+
+                } else {
+
+                    JOptionPane.showMessageDialog(this,
+                            "Unable to delete the monitoring record.");
                 }
-
-                return; // Stop the method if the user cancels the deletion
             }
-        }
 
-        JOptionPane.showMessageDialog(this,
-                "No monitoring record found with ID: " + deleteID);
+        } else {
+
+            // Display message if no matching record is found
+            JOptionPane.showMessageDialog(this,
+                    "No monitoring record found with ID: " + deleteID);
+        }
+        
         
     }//GEN-LAST:event_DeleteBtnActionPerformed
 
     private void DisplayBtnActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_DisplayBtnActionPerformed
         // TODO add your handling code here:
+        // Clear the previous records from the text area
         MonitoringTA.setText("");
 
+        // Get all monitoring records from MethodsManager
+        ArrayList<Monitoring> records = manager.displayMonitoring();
+
         // Display each monitoring record's details
-        for (Monitoring monitoring : monitoringList) {
+        for (Monitoring monitoring : records) {
 
             MonitoringTA.append(monitoring.getDetails()
-                + "\nNumber Seen: " + monitoring.getNumberSeen()
-                + "\nBehaviour: " + monitoring.getBehaviour()
-                + "\nDescription: " + monitoring.getDescription()
-                + "\n-----------------------------\n");
+                    + "\nNumber Seen: " + monitoring.getNumberSeen()
+                    + "\nBehaviour: " + monitoring.getBehaviour()
+                    + "\nDescription: " + monitoring.getDescription()
+                    + "\n-----------------------------\n");
         }
 
-        if (monitoringList.isEmpty()) {
+        // Check whether the ArrayList is empty
+        if (records.isEmpty()) {
+
             JOptionPane.showMessageDialog(this,
-                "No monitoring records available.");
+                    "No monitoring records available.");
         }
     }//GEN-LAST:event_DisplayBtnActionPerformed
 

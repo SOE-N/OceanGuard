@@ -11,7 +11,7 @@ package marinewildlife;
 
 import java.io.Serializable;
 
-public class Volunteer implements Serializable, Displayable{
+public class Volunteer implements Serializable{
 
     // Attributes
     private String volunteerID;

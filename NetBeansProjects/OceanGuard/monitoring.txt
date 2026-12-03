@@ -1,1 +1,16 @@
-MR001|Bottlenose Dolphin|Dublin Bay|01/12/2026|5|Swimming|A group of dolphins swimming near the coast.
+Record ID: MR001
+Species: Green Sea Turtle
+Location: Dublin Bay
+Date: 25/11/2026
+Number Seen: 3
+Behaviour: Swimming
+Description: Three green sea turtles were observed swimming near the coastline.
+--------------------------------
+Record ID: MR002
+Species: Bottlenose Dolphin
+Location: Galway Bay
+Date: 27/11/2026
+Number Seen: 5
+Behaviour: Feeding
+Description: Five dolphins were observed feeding near the fishing area.
+--------------------------------

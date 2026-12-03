@@ -5,7 +5,6 @@
 package marinewildlife;
 
 
-import java.io.*;
 import java.awt.*;
 import javax.swing.*;
 import java.time.LocalDate;
@@ -15,6 +14,7 @@ import java.time.format.ResolverStyle;
 import java.util.Locale;
 import java.util.ArrayList;
 
+
 /**
  *
  * @author Soe
@@ -22,12 +22,11 @@ import java.util.ArrayList;
 
 public class RescueReportForm extends javax.swing.JFrame {
     
-    private int rescueCounter = 1; // Counter used to generate unique Rescue Report IDs
-
-    private ArrayList<RescueReport> rescueList = new ArrayList<>(); // ArrayList used to store all RescueReport objects
-    
-    private ConservationIOManager io = new ConservationIOManager();
     private static final java.util.logging.Logger logger = java.util.logging.Logger.getLogger(RescueReportForm.class.getName());
+    
+    private int rescueCounter = 1;
+
+    private MethodsManager manager = new MethodsManager();
 
     /**
      * Creates new form RescueReportForm
@@ -44,38 +43,22 @@ public class RescueReportForm extends javax.swing.JFrame {
         ConditionCB.setSelectedIndex(0); // Set the Condition combo box to its default selection
         ResuceTA.setEditable(false); // Make the text area read-only for displaying rescue reports
         
-        rescueList = io.loadRescueReports();
         updateRescueCounter();
         ResuceTA.setText("");
-
         
 
     }
     
-    
-    // Method to check whether a Rescue Report ID already exists   
-    private boolean isDuplicateID(String recordID) {
-
-        for (RescueReport rescue : rescueList) {
-
-            if (rescue.getRecordID().equalsIgnoreCase(recordID)) {
-                return true;
-            }
-        }
-
-        return false;
-    }
-    
-    // Method used to find the lowest available Rescue Report ID
     private void updateRescueCounter() {
 
-        rescueCounter = 1; // Reset the counter to start checking from 1
-        
-        // Keep increasing the counter while the generated ID already exists
-        while (isDuplicateID(String.format("RR%03d", rescueCounter))) {
+        rescueCounter = 1;
+
+        while (manager.isDuplicateRescueReportID(
+                String.format("RR%03d", rescueCounter))) {
             rescueCounter++;
         }
     }
+    
     
     // Method to add placeholder text to a text field
     private void addPlaceholder(JTextField field, String placeholder) {
@@ -283,8 +266,8 @@ public class RescueReportForm extends javax.swing.JFrame {
 
         // Validate empty fields
         if (species.isEmpty() || species.equals("Enter a species")
-        || location.isEmpty() || location.equals("Enter a location")
-        || date.isEmpty() || date.equals("DD/MM/YYYY")) {
+                || location.isEmpty() || location.equals("Enter a location")
+                || date.isEmpty() || date.equals("DD/MM/YYYY")) {
 
             JOptionPane.showMessageDialog(this,
                     "Please fill in all fields.");
@@ -299,19 +282,19 @@ public class RescueReportForm extends javax.swing.JFrame {
             return;
         }
 
-        // Validate date format (DD/MM/YYYY)
-        DateTimeFormatter formatter = DateTimeFormatter // "dd/MM/uuuu" represents day/month/year
-                .ofPattern("dd/MM/uuuu", Locale.UK) // Locale.UK sets the UK date conventions
-                .withResolverStyle(ResolverStyle.STRICT); // STRICT ensures that invalid dates are rejected
+        // Validate date format
+        DateTimeFormatter formatter = DateTimeFormatter
+                .ofPattern("dd/MM/uuuu", Locale.UK)
+                .withResolverStyle(ResolverStyle.STRICT);
 
-        try { // Try to parse the entered date using the specified format
+        try {
             LocalDate.parse(date, formatter);
 
-        } catch (DateTimeParseException e) { // Catch an exception if the entered date is invalid or cannot be parsed
+        } catch (DateTimeParseException e) {
 
             JOptionPane.showMessageDialog(this,
                     "Invalid date! Please use DD/MM/YYYY (e.g. 27/11/2026).");
-            return; // Stop the method if the date is invalid
+            return;
         }
 
         // Create RescueReport object
@@ -324,18 +307,13 @@ public class RescueReportForm extends javax.swing.JFrame {
         rescue.setDate(date);
         rescue.setCondition(condition);
 
-        // Add object to ArrayList
-        rescueList.add(rescue);
-
-        // Increment counter for the next record
-        rescueCounter++;
-
-        // Display rescue report details using getters
-        ResuceTA.append(rescue.getDetails()
-                + "\n-----------------------------\n");
-
+        // Add object through MethodsManager
+        manager.addRescueReport(rescue);
         
-        io.saveRescueReports(rescueList);
+        // Refresh the display
+        DisplayBtnActionPerformed(null);
+
+       
 
         // Confirmation message
         JOptionPane.showMessageDialog(this,
@@ -345,15 +323,18 @@ public class RescueReportForm extends javax.swing.JFrame {
 
     private void ClearBtnActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_ClearBtnActionPerformed
         // TODO add your handling code here:
-        SpeciesTF.setText("");
-        LocationTF.setText("");
-        DateTF.setText("");
+        // Restore input field placeholders
+        SpeciesTF.setText("Enter a species");
+        LocationTF.setText("Enter a location");
+        DateTF.setText("DD/MM/YYYY");
+        SearchTF.setText("Enter Rescue ID");
+        DeleteTF.setText("Enter Rescue ID");
+        
 
-        ConditionCB.setSelectedIndex(0); // Reset the Condition combo box to its default selection
+        // Reset condition combo box
+        ConditionCB.setSelectedIndex(0);
 
-        SearchTF.setText("");
-        DeleteTF.setText("");
-
+        // Clear displayed rescue reports
         ResuceTA.setText("");
     }//GEN-LAST:event_ClearBtnActionPerformed
 
@@ -362,30 +343,30 @@ public class RescueReportForm extends javax.swing.JFrame {
         // Get the ID entered by the user
         String searchID = SearchTF.getText().trim();
 
-        // Check if the search field is empty
+        // Validate search field
         if (searchID.isEmpty() || searchID.equals("Enter Rescue ID")) {
+
             JOptionPane.showMessageDialog(this,
                     "Please enter a Rescue ID.");
-            return; // Stop the method if the search field is empty
+            return;
         }
 
         // Clear previous search result
         ResuceTA.setText("");
 
-        // Search through the ArrayList
-        for (RescueReport rescue : rescueList) {
+        // Search through MethodsManager
+        RescueReport rescue = manager.searchRescueReport(searchID);
 
-            if (rescue.getRecordID().equalsIgnoreCase(searchID)) {
+        if (rescue != null) {
 
-                // Display the matching record
-                ResuceTA.setText(rescue.getDetails());
+            // Display matching record
+            ResuceTA.setText(rescue.getDetails());
 
-                return; // Stop searching once the matching record is found
-            }
-    }
-    // If no record is found
-    JOptionPane.showMessageDialog(this,
-            "No Rescue Report found with ID: " + searchID);
+        } else {
+
+            JOptionPane.showMessageDialog(this,
+                    "No Rescue Report found with ID: " + searchID);
+        }
     }//GEN-LAST:event_SearchBtnActionPerformed
 
     private void DisplayBtnActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_DisplayBtnActionPerformed
@@ -394,15 +375,19 @@ public class RescueReportForm extends javax.swing.JFrame {
         // Clear previous display
         ResuceTA.setText("");
 
-        // Loop through each RescueReport object in the ArrayList
-        for (RescueReport rescue : rescueList) {
-            // Display each rescue report's details in the text area
+        // Get all records from MethodsManager
+        ArrayList<RescueReport> records = manager.displayRescueReports();
+
+        // Display all rescue reports
+        for (RescueReport rescue : records) {
+
             ResuceTA.append(rescue.getDetails()
                     + "\n-----------------------------\n");
         }
 
-        // Check if the list is empty
-        if (rescueList.isEmpty()) {
+        // Check whether the list is empty
+        if (records.isEmpty()) {
+
             JOptionPane.showMessageDialog(this,
                     "No rescue reports available.");
         }
@@ -414,7 +399,7 @@ public class RescueReportForm extends javax.swing.JFrame {
         // Get the Rescue ID entered by the user
         String deleteID = DeleteTF.getText().trim();
 
-        // Validate the input
+        // Validate input
         if (deleteID.isEmpty() || deleteID.equals("Enter Rescue ID")) {
 
             JOptionPane.showMessageDialog(this,
@@ -422,48 +407,43 @@ public class RescueReportForm extends javax.swing.JFrame {
             return;
         }
 
-        // Search through the ArrayList
-        for (int i = 0; i < rescueList.size(); i++) {
+        // Search for the record
+        RescueReport rescue = manager.searchRescueReport(deleteID);
 
-            if (rescueList.get(i).getRecordID().equalsIgnoreCase(deleteID)) {
+        if (rescue != null) {
 
-                // Ask for confirmation
-                int confirm = JOptionPane.showConfirmDialog(this,
-                        "Are you sure you want to delete this rescue report?",
-                        "Delete Confirmation",
-                        JOptionPane.YES_NO_OPTION);
+            // Ask for confirmation
+            int confirm = JOptionPane.showConfirmDialog(this,
+                    "Are you sure you want to delete this rescue report?",
+                    "Delete Confirmation",
+                    JOptionPane.YES_NO_OPTION);
 
-                if (confirm == JOptionPane.YES_OPTION) {
+            if (confirm == JOptionPane.YES_OPTION) {
 
-                    // Remove the record
-                    rescueList.remove(i);
-                    
-                    // Update the ID counter
+                // Delete through MethodsManager
+                if (manager.deleteRescueReport(deleteID)) {
+
+                    // Update ID counter
                     updateRescueCounter();
-
-                    io.saveRescueReports(rescueList);
 
                     JOptionPane.showMessageDialog(this,
                             "Rescue Report deleted successfully!");
 
-                    // Refresh the display
-                    ResuceTA.setText("");
+                    // Refresh display
+                    DisplayBtnActionPerformed(null);
 
-                    for (RescueReport rescue : rescueList) {
+                } else {
 
-                        ResuceTA.append(rescue.getDetails()
-                                + "\n-----------------------------\n");
-                    }
+                    JOptionPane.showMessageDialog(this,
+                            "Unable to delete the Rescue Report.");
                 }
-
-                return;
             }
+
+        } else {
+
+            JOptionPane.showMessageDialog(this,
+                    "No Rescue Report found with ID: " + deleteID);
         }
-
-        // If no matching ID exists
-        JOptionPane.showMessageDialog(this,
-                "No Rescue Report found with ID: " + deleteID);
-
     }//GEN-LAST:event_DeleteBtnActionPerformed
 
     /**
