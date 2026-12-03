@@ -6,7 +6,7 @@ package marinewildlife;
 
 import java.io.Serializable;
 
-public abstract class ConservationRecord implements Serializable, Displayable  {
+public abstract class ConservationRecord implements Serializable{
 
     private String recordID;
     private String species;
@@ -59,7 +59,6 @@ public abstract class ConservationRecord implements Serializable, Displayable  {
         this.date = date;
     }
 
-    @Override
     public String getDetails() {
         return "Record ID: " + recordID
                 + "\nSpecies: " + species
