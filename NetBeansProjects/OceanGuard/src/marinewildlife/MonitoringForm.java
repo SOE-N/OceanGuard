@@ -255,7 +255,7 @@ public class MonitoringForm extends javax.swing.JFrame {
         DisplayBtn.addActionListener(this::DisplayBtnActionPerformed);
         panel.add(DisplayBtn, new org.netbeans.lib.awtextra.AbsoluteConstraints(383, 525, -1, -1));
 
-        BGImage.setIcon(new javax.swing.ImageIcon(getClass().getResource("/marinewildlife/Monitoring .png"))); // NOI18N
+        BGImage.setIcon(new javax.swing.ImageIcon(getClass().getResource("/marinewildlife/Monitoring.png"))); // NOI18N
         panel.add(BGImage, new org.netbeans.lib.awtextra.AbsoluteConstraints(0, 0, 890, 650));
 
         getContentPane().add(panel, new org.netbeans.lib.awtextra.AbsoluteConstraints(-5, -7, 890, 660));

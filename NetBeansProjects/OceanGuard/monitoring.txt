@@ -1,16 +1,1 @@
-Record ID: MR001
-Species: Green Sea Turtle
-Location: Dublin Bay
-Date: 27/11/2026
-Number Seen: 5
-Behaviour: Feeding
-Description: Feeding near seagrass beds
------------------------------
-Record ID: MR002
-Species: Blue Whale
-Location: Galway Bay
-Date: 28/10/2026
-Number Seen: 2
-Behaviour: Swimming
-Description: Swimming near the coast
------------------------------
+MR001|Bottlenose Dolphin|Dublin Bay|01/12/2026|5|Swimming|A group of dolphins swimming near the coast.
