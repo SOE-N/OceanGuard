@@ -25,7 +25,15 @@ public class PollutionIOManager {
             System.out.println("Could not save pollution incidents: " + e.getMessage());
         }
     }
-
-  
+    public void saveCleanups(ArrayList<CleanupEvent> cleanups) {
+        try (BufferedWriter writer = new BufferedWriter(new FileWriter(CLEANUP_FILE))) {
+            for (CleanupEvent cleanup : cleanups) {
+                writer.write(cleanup.toFileString());
+                writer.newLine();
+            }
+        } catch (IOException e) {
+            System.out.println("Could not save pollution cleanups: " + e.getMessage());
+        }
+    }
   
 }
