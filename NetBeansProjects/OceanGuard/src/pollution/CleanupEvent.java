@@ -31,4 +31,9 @@ public class CleanupEvent implements Serializable{
     public String getTeamName() { return teamName; }
     public double getWasteCollectedKg() { return wasteCollectedKg; }
 
+    // Formats the cleanup fields for the text file.
+    public String toFileString() {
+        return eventId + "|" + incidentId + "|" + date + "|"
+                + teamName + "|" + wasteCollectedKg;
+    }
 }
