@@ -14,3 +14,11 @@ Number Seen: 5
 Behaviour: Feeding
 Description: Five dolphins were observed feeding near the fishing area.
 --------------------------------
+Record ID: MR003
+Species: Turtle
+Location: Dublin
+Date: 27/11/2026
+Number Seen: 12
+Behaviour: Swimming
+Description: great
+--------------------------------

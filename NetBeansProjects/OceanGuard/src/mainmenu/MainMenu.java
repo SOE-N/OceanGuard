@@ -4,6 +4,7 @@
  */
 package mainmenu;
 import marinewildlife.WildlifeUI;
+import fishing.FishingMenu;
 import java.awt.*;
 /**
  *
@@ -99,6 +100,9 @@ public class MainMenu extends javax.swing.JFrame {
 
     private void FishingBtnActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_FishingBtnActionPerformed
         // TODO add your handling code here:
+        FishingMenu fishing = new FishingMenu();
+        fishing.setVisible(true);
+        dispose();
     }//GEN-LAST:event_FishingBtnActionPerformed
 
     private void ExitBtnActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_ExitBtnActionPerformed
