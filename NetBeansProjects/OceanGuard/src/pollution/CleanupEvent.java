@@ -5,7 +5,7 @@ package pollution;
  *
  * @author Sehej Muruvel
  */
-public class CleanupEvent {
+public class CleanupEvent implements Serializable{    
 
     private String eventId;
     private String incidentId;
@@ -28,7 +28,4 @@ public class CleanupEvent {
     public String getTeamName() { return teamName; }
     public double getWasteCollectedKg() { return wasteCollectedKg; }
 
-    public String toFileString() {
-        return eventId + "|" + incidentId + "|" + date + "|" + teamName + "|" + wasteCollectedKg;
-    }
 }
