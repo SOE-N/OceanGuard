@@ -12,7 +12,7 @@ import java.util.Scanner;
  *
  * @author Sehej Muruvel
  */
-public class PollutionManager {
+public class PollutionManager implements PollutionInterface{
 
     // all the forms use this one manager so they share the same data
     public static PollutionManager shared = new PollutionManager();
