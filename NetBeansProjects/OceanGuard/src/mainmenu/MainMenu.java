@@ -5,6 +5,7 @@
 package mainmenu;
 import marinewildlife.WildlifeUI;
 import fishing.FishingMenu;
+import pollution.PollutionUI;
 import java.awt.*;
 /**
  *
@@ -88,6 +89,11 @@ public class MainMenu extends javax.swing.JFrame {
 
     private void PollutionBtnActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_PollutionBtnActionPerformed
         // TODO add your handling code here:
+        // Open Pollution Management
+            PollutionUI pollution = new PollutionUI();
+            pollution.setVisible(true);
+
+            dispose();
     }//GEN-LAST:event_PollutionBtnActionPerformed
 
     private void ConservationBtnActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_ConservationBtnActionPerformed
