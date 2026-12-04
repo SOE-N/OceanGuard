@@ -10,6 +10,7 @@ import java.util.ArrayList;
  */
 public class PollutionManager implements PollutionInterface{
 
+    private final PollutionIOManager io = new PollutionIOManager();
     // all the forms use this one manager so they share the same data
     public static PollutionManager shared = new PollutionManager();
 
