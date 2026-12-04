@@ -58,30 +58,20 @@ public class PollutionIOManager {
     }
 
 
-    // Load cleanup events.
+   // reads the cleanups back (an empty list if there is no file yet)
+    @SuppressWarnings("unchecked")
     public ArrayList<CleanupEvent> loadCleanups() {
         ArrayList<CleanupEvent> cleanups = new ArrayList<>();
-
-        try (BufferedReader reader = new BufferedReader(new FileReader(CLEANUP_FILE))) {
-            String line;
-            while ((line = reader.readLine()) != null) {
-                String[] fields = line.split("\\|", -1);
-                if (fields.length != 5) {
-                    continue;
-                }
-
-                try {
-                    cleanups.add(new CleanupEvent(fields[0], fields[1], fields[2],
-                            fields[3], Double.parseDouble(fields[4])));
-                } catch (NumberFormatException e) {
-                    System.out.println("Skipped an invalid pollution cleanup record.");
-                }
+        File file = new File(CLEANUP_FILE);
+        if (file.exists()) {
+            try {
+                ObjectInputStream in = new ObjectInputStream(new FileInputStream(file));
+                cleanups = (ArrayList<CleanupEvent>) in.readObject();
+                in.close();
+            } catch (IOException | ClassNotFoundException e) {
+                System.out.println("Could not load pollution cleanups: " + e.getMessage());
             }
-        } catch (IOException e) {
-            // No file exists yet, so start with an empty list.
         }
-
         return cleanups;
     }
-  
 }
