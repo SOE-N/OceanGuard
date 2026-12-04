@@ -1,4 +1,5 @@
 package pollution;
+import java.io.Serializable;
 
 /**
  * One cleanup. It is linked to an incident by the incidentId.
