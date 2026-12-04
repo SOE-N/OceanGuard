@@ -20,7 +20,7 @@ public class LiquidPollutionIncident extends PollutionIncident {
     public double getVolumeLitres() {
         return volumeLitres;
     }
-
+    //the parent method to include the spill volume alongside the description
     public String getDetails() {
         return volumeLitres + " L - " + getDescription();
     }
