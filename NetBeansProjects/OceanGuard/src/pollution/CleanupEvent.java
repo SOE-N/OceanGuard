@@ -14,6 +14,7 @@ public class CleanupEvent implements Serializable{
     private String teamName;
     private double wasteCollectedKg;
 
+    //Constructor initializes a new CleanupEvent with all required details
     public CleanupEvent(String eventId, String incidentId, String date,
             String teamName, double wasteCollectedKg) {
         this.eventId = eventId;
