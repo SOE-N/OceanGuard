@@ -15,12 +15,13 @@ public class ViewIncidentsForm extends javax.swing.JFrame {
     /**
      * Creates new form ViewIncidentsForm
      */
-    public ViewIncidentsForm() {
+     public ViewIncidentsForm() {
         initComponents();
-         // replace the example rows from the designer with our own columns
+ 
+        // replace the example rows from the designer with our own columns
         incidentsTBL.setModel(new javax.swing.table.DefaultTableModel(
                 new String[]{"ID", "Type", "Location", "Date", "Severity", "Status", "Details"}, 0));
-
+ 
         // show all the saved incidents when the form opens
         showIncidents(PollutionManager.shared.getIncidents());
     }
