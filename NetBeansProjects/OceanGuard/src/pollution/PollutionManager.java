@@ -49,16 +49,16 @@ public class PollutionManager implements PollutionInterface{
 
     // ----- add -----
 
+       @Override
     public void addIncident(PollutionIncident incident) {
         incidents.add(incident);
+        io.saveIncidents(incidents);
     }
 
+    @Override
     public void addCleanup(CleanupEvent cleanup) {
         cleanups.add(cleanup);
-    }
-
-    public ArrayList<PollutionIncident> getIncidents() {
-        return incidents;
+        io.saveCleanups(cleanups);
     }
 
     // ----- search -----
