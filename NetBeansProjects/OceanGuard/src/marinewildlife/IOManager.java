@@ -19,11 +19,6 @@ import java.io.ObjectInputStream;
  */
 
 public class IOManager {
-
-    private final String MONITORING_FILE = "monitoring.txt";
-    private final String RESCUE_FILE = "rescue.txt";
-    private final String VOLUNTEER_FILE = "volunteer.txt";
-
     
 
     
