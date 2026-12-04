@@ -179,13 +179,68 @@ public class ReportIncidentForm extends javax.swing.JFrame {
 
     private void submitBTNActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_submitBTNActionPerformed
         // TODO add your handling code here:
-        // Display a pop-up confirmation message confirming the report was logged
-        javax.swing.JOptionPane.showMessageDialog(this, 
-            "Incident report logged successfully! (UI Navigation Verified)", 
-            "Report Submitted", 
-            javax.swing.JOptionPane.INFORMATION_MESSAGE);
-    // Close the current form window and return focus to the main menu    
-    this.dispose();
+         // get what the user typed in the boxes and picked in the dropdowns
+        String location = PollutionManager.clean(locationTXT.getText());   // clean() removes any | so it can't mess up the save file
+        String date = dateTXT.getText().trim();
+        String type = (String) incidentTypeCMB.getSelectedItem();          // Oil Spill, Plastic Waste, etc
+        String severity = (String) severityCMB.getSelectedItem();
+        String description = PollutionManager.clean(descriptionTEXT.getText());
+ 
+        // check the input is ok before saving anything
+        if (location.isEmpty()) {
+            javax.swing.JOptionPane.showMessageDialog(this, "Please enter a location.");
+            return;   // stop here so nothing gets saved
+        }
+        if (!PollutionManager.isValidDate(date)) {
+            javax.swing.JOptionPane.showMessageDialog(this, "Date must look like 2026-11-29.");
+            return;
+        }
+        if (description.isEmpty()) {
+            description = "No description";   // so the saved line never has an empty gap
+        }
+ 
+        // the form has no box for the amount, so we ask for it in a popup
+        // liquids (oil, chemicals) are measured in litres, solids (plastic, debris) in kg
+        boolean liquid = PollutionManager.isLiquid(type);
+        String question = "Weight (kg):";
+        if (liquid) {
+            question = "Volume (litres):";
+        }
+        String answer = javax.swing.JOptionPane.showInputDialog(this, question);
+        if (answer == null) {
+            return;   // they pressed Cancel
+        }
+ 
+        // turn the text they typed into a number
+        double amount;
+        try {
+            amount = Double.parseDouble(answer.trim());
+        } catch (NumberFormatException ex) {
+            // this happens if they type letters instead of a number
+            javax.swing.JOptionPane.showMessageDialog(this, "The amount must be a number.");
+            return;
+        }
+        if (amount <= 0) {
+            javax.swing.JOptionPane.showMessageDialog(this, "The amount must be more than 0.");
+            return;
+        }
+ 
+        // make the right kind of incident (liquid or solid), both are a PollutionIncident
+        PollutionManager manager = PollutionManager.shared;
+        String id = manager.generateIncidentId();   // INC-1, INC-2...
+        PollutionIncident incident;
+        if (liquid) {
+            incident = new LiquidPollutionIncident(id, location, date, type, severity, description, amount);
+        } else {
+            incident = new SolidWasteIncident(id, location, date, type, severity, description, amount);
+        }
+ 
+        // add it to the list, then save the list to the file
+        manager.addIncident(incident);
+        manager.saveToFile();
+ 
+        javax.swing.JOptionPane.showMessageDialog(this, "Incident " + id + " reported!");
+        this.dispose();   // close this form and go back to the pollution menu
     }//GEN-LAST:event_submitBTNActionPerformed
 
     private void closeBTNActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_closeBTNActionPerformed
