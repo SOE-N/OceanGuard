@@ -16,7 +16,6 @@ public class PollutionIOManager {
     private static final String CLEANUP_FILE = "pollution_cleanups.dat";
 
   // Save both lists to their text files.
- // ----- saving -----
 
     // writing the whole list of incidents into the .dat file
     public void saveIncidents(ArrayList<PollutionIncident> incidents) {
@@ -28,12 +27,12 @@ public class PollutionIOManager {
             System.out.println("Could not save pollution incidents: " + e.getMessage());
         }
     }
+     // writes the whole list of cleanups into the .dat file
     public void saveCleanups(ArrayList<CleanupEvent> cleanups) {
-        try (BufferedWriter writer = new BufferedWriter(new FileWriter(CLEANUP_FILE))) {
-            for (CleanupEvent cleanup : cleanups) {
-                writer.write(cleanup.toFileString());
-                writer.newLine();
-            }
+        try {
+            ObjectOutputStream out = new ObjectOutputStream(new FileOutputStream(CLEANUP_FILE));
+            out.writeObject(cleanups);
+            out.close();
         } catch (IOException e) {
             System.out.println("Could not save pollution cleanups: " + e.getMessage());
         }
