@@ -146,16 +146,16 @@ public class ViewIncidentsForm extends javax.swing.JFrame {
 
     private void searchBTNActionPerformed(java.awt.event.ActionEvent evt) {                                          
         // TODO add your handling code here:
-                // get the ID they typed in the search box
+        // get the ID they typed in the search box
         String id = searchTF.getText().trim();
-
+ 
         // findById gives back null if there is no incident with that ID
         PollutionIncident incident = PollutionManager.shared.findById(id);
         if (incident == null) {
             javax.swing.JOptionPane.showMessageDialog(this, "Incident not found.");
             return;
         }
-
+ 
         // put the one incident in a list and show only that in the table
         java.util.ArrayList<PollutionIncident> results = new java.util.ArrayList<>();
         results.add(incident);
