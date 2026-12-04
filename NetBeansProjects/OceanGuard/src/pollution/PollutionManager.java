@@ -89,17 +89,17 @@ public class PollutionManager implements PollutionInterface{
         return results;
     }
 
-    // adds up the kg from every cleanup of one incident
+    // Add up the kg collected from every cleanup linked to one incident.
     public double getTotalWasteFor(String incidentId) {
         double total = 0;
-        for (CleanupEvent c : cleanups) {
-            if (c.getIncidentId().equals(incidentId)) {
-                total = total + c.getWasteCollectedKg();
+        for (CleanupEvent cleanup : cleanups) {
+            if (cleanup.getIncidentId().equals(incidentId)) {
+                total += cleanup.getWasteCollectedKg();
             }
         }
         return total;
     }
-
+    
     // ----- delete (also deletes that incident's cleanups) -----
 
     public void deleteIncident(String id) {
