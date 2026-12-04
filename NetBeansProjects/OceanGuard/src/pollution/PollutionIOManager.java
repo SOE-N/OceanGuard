@@ -35,5 +35,68 @@ public class PollutionIOManager {
             System.out.println("Could not save pollution cleanups: " + e.getMessage());
         }
     }
+
+   // Load incidents. Missing files are normal when the program is run for the first time.
+    public ArrayList<PollutionIncident> loadIncidents() {
+        ArrayList<PollutionIncident> incidents = new ArrayList<>();
+
+        try (BufferedReader reader = new BufferedReader(new FileReader(INCIDENT_FILE))) {
+            String line;
+            while ((line = reader.readLine()) != null) {
+                String[] fields = line.split("\\|", -1);
+                if (fields.length != 8) {
+                    continue;
+                }
+
+                try {
+                    double amount = Double.parseDouble(fields[7]);
+                    PollutionIncident incident;
+
+                    if (PollutionManager.isLiquid(fields[1])) {
+                        incident = new LiquidPollutionIncident(fields[0], fields[2], fields[3],
+                                fields[1], fields[5], fields[6], amount);
+                    } else {
+                        incident = new SolidWasteIncident(fields[0], fields[2], fields[3],
+                                fields[1], fields[5], fields[6], amount);
+                    }
+
+                    incident.updateStatus(fields[4]);
+                    incidents.add(incident);
+                } catch (NumberFormatException e) {
+                    System.out.println("Skipped an invalid pollution incident record.");
+                }
+            }
+        } catch (IOException e) {
+            // No file exists yet, so start with an empty list.
+        }
+
+        return incidents;
+    }
+
+    // Load cleanup events.
+    public ArrayList<CleanupEvent> loadCleanups() {
+        ArrayList<CleanupEvent> cleanups = new ArrayList<>();
+
+        try (BufferedReader reader = new BufferedReader(new FileReader(CLEANUP_FILE))) {
+            String line;
+            while ((line = reader.readLine()) != null) {
+                String[] fields = line.split("\\|", -1);
+                if (fields.length != 5) {
+                    continue;
+                }
+
+                try {
+                    cleanups.add(new CleanupEvent(fields[0], fields[1], fields[2],
+                            fields[3], Double.parseDouble(fields[4])));
+                } catch (NumberFormatException e) {
+                    System.out.println("Skipped an invalid pollution cleanup record.");
+                }
+            }
+        } catch (IOException e) {
+            // No file exists yet, so start with an empty list.
+        }
+
+        return cleanups;
+    }
   
 }
