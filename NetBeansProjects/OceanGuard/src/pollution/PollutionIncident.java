@@ -6,7 +6,7 @@ package pollution;
  *
  * @author Sehej Muruvel
  */
-public abstract class PollutionIncident implements Trackable {
+  public abstract class PollutionIncident implements Trackable, Serializable {
 
     private String incidentId;
     private String location;
