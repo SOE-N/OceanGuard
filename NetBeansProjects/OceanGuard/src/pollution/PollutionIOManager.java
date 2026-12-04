@@ -14,4 +14,18 @@ public class PollutionIOManager {
   private static final String INCIDENT_FILE = "pollution_incidents.txt";
   private static final String CLEANUP_FILE = "pollution_cleanups.txt";
 
+  // Save both lists to their text files.
+    public void saveIncidents(ArrayList<PollutionIncident> incidents) {
+        try (BufferedWriter writer = new BufferedWriter(new FileWriter(INCIDENT_FILE))) {
+            for (PollutionIncident incident : incidents) {
+                writer.write(incident.toFileString());
+                writer.newLine();
+            }
+        } catch (IOException e) {
+            System.out.println("Could not save pollution incidents: " + e.getMessage());
+        }
+    }
+
+  
+  
 }
