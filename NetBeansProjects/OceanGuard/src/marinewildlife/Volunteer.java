@@ -23,6 +23,8 @@ public class Volunteer implements Serializable{
     private String interest;
     private String availability;
     private String duration;
+    
+    private static final long serialVersionUID = 1L;
 
     public Volunteer() {
     }

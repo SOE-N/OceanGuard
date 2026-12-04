@@ -9,47 +9,64 @@ import java.util.ArrayList;
 
 public class MethodsManager implements MethodsInterface  {
 
-    // ArrayLists to store all objects
     private ArrayList<Monitoring> monitoringList;
     private ArrayList<RescueReport> rescueList;
     private ArrayList<Volunteer> volunteerList;
 
-    // File handling object
     private IOManager io = new IOManager();
 
-    // Constructor
+    // Constructor: load DAT files first, TXT files if DAT files don't exist
     public MethodsManager() {
 
-        // Load saved records from TXT files
-        monitoringList = io.loadMonitoring();
-        rescueList = io.loadRescueReports();
-        volunteerList = io.loadVolunteers();
+        monitoringList = io.deserializeMonitoring();
+
+        if (monitoringList == null) {
+            
+            io.serializeMonitoring(monitoringList);
+        }
+
+        rescueList = io.deserializeRescueReports();
+
+        if (rescueList == null) {
+            
+            io.serializeRescueReports(rescueList);
+        }
+
+        volunteerList = io.deserializeVolunteers();
+
+        if (volunteerList == null) {
+            
+            io.serializeVolunteers(volunteerList);
+        }
     }
 
-    
     // ADD METHODS
 
     @Override
     public void addMonitoring(Monitoring monitoring) {
         monitoringList.add(monitoring);
-        io.saveMonitoring(monitoringList);
+
+        
+        io.serializeMonitoring(monitoringList);
     }
 
     @Override
     public void addRescueReport(RescueReport rescue) {
         rescueList.add(rescue);
-        io.saveRescueReports(rescueList);
+
+        
+        io.serializeRescueReports(rescueList);
     }
 
     @Override
     public void addVolunteer(Volunteer volunteer) {
         volunteerList.add(volunteer);
-        io.saveVolunteers(volunteerList);
+
+        
+        io.serializeVolunteers(volunteerList);
     }
 
-    
     // DISPLAY METHODS
-    
 
     @Override
     public ArrayList<Monitoring> displayMonitoring() {
@@ -66,14 +83,12 @@ public class MethodsManager implements MethodsInterface  {
         return volunteerList;
     }
 
-    
     // SEARCH METHODS
 
     @Override
     public Monitoring searchMonitoring(String recordID) {
 
         for (Monitoring monitoring : monitoringList) {
-
             if (monitoring.getRecordID().equalsIgnoreCase(recordID)) {
                 return monitoring;
             }
@@ -86,7 +101,6 @@ public class MethodsManager implements MethodsInterface  {
     public RescueReport searchRescueReport(String recordID) {
 
         for (RescueReport rescue : rescueList) {
-
             if (rescue.getRecordID().equalsIgnoreCase(recordID)) {
                 return rescue;
             }
@@ -99,7 +113,6 @@ public class MethodsManager implements MethodsInterface  {
     public Volunteer searchVolunteer(String volunteerID) {
 
         for (Volunteer volunteer : volunteerList) {
-
             if (volunteer.getVolunteerID().equalsIgnoreCase(volunteerID)) {
                 return volunteer;
             }
@@ -108,7 +121,6 @@ public class MethodsManager implements MethodsInterface  {
         return null;
     }
 
-    
     // DELETE METHODS
 
     @Override
@@ -116,10 +128,14 @@ public class MethodsManager implements MethodsInterface  {
 
         for (int i = 0; i < monitoringList.size(); i++) {
 
-            if (monitoringList.get(i).getRecordID().equalsIgnoreCase(recordID)) {
+            if (monitoringList.get(i).getRecordID()
+                    .equalsIgnoreCase(recordID)) {
 
                 monitoringList.remove(i);
-                io.saveMonitoring(monitoringList);
+
+                
+                io.serializeMonitoring(monitoringList);
+
                 return true;
             }
         }
@@ -132,10 +148,14 @@ public class MethodsManager implements MethodsInterface  {
 
         for (int i = 0; i < rescueList.size(); i++) {
 
-            if (rescueList.get(i).getRecordID().equalsIgnoreCase(recordID)) {
+            if (rescueList.get(i).getRecordID()
+                    .equalsIgnoreCase(recordID)) {
 
                 rescueList.remove(i);
-                io.saveRescueReports(rescueList);
+
+              
+                io.serializeRescueReports(rescueList);
+
                 return true;
             }
         }
@@ -148,10 +168,14 @@ public class MethodsManager implements MethodsInterface  {
 
         for (int i = 0; i < volunteerList.size(); i++) {
 
-            if (volunteerList.get(i).getVolunteerID().equalsIgnoreCase(volunteerID)) {
+            if (volunteerList.get(i).getVolunteerID()
+                    .equalsIgnoreCase(volunteerID)) {
 
                 volunteerList.remove(i);
-                io.saveVolunteers(volunteerList);
+
+             
+                io.serializeVolunteers(volunteerList);
+
                 return true;
             }
         }
@@ -159,13 +183,11 @@ public class MethodsManager implements MethodsInterface  {
         return false;
     }
 
-    
-    // MONITORING ID CHECK
+    // DUPLICATE ID CHECKS
 
     public boolean isDuplicateMonitoringID(String recordID) {
 
         for (Monitoring monitoring : monitoringList) {
-
             if (monitoring.getRecordID().equalsIgnoreCase(recordID)) {
                 return true;
             }
@@ -173,12 +195,10 @@ public class MethodsManager implements MethodsInterface  {
 
         return false;
     }
-    
-    // RESCUE REPORT ID CHECK
+
     public boolean isDuplicateRescueReportID(String recordID) {
 
         for (RescueReport rescue : rescueList) {
-
             if (rescue.getRecordID().equalsIgnoreCase(recordID)) {
                 return true;
             }
@@ -186,12 +206,10 @@ public class MethodsManager implements MethodsInterface  {
 
         return false;
     }
-    
-    // VOLUNTEER ID CHECK
+
     public boolean isDuplicateVolunteerID(String volunteerID) {
 
         for (Volunteer volunteer : volunteerList) {
-
             if (volunteer.getVolunteerID().equalsIgnoreCase(volunteerID)) {
                 return true;
             }

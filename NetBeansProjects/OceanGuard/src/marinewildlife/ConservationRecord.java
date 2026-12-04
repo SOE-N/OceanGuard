@@ -12,6 +12,8 @@ public abstract class ConservationRecord implements Serializable{
     private String species;
     private String location;
     private String date;
+    
+    private static final long serialVersionUID = 1L;
 
     public ConservationRecord() {
     }

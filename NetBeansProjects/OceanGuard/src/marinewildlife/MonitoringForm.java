@@ -487,27 +487,29 @@ public class MonitoringForm extends javax.swing.JFrame {
 
     private void DisplayBtnActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_DisplayBtnActionPerformed
         // TODO add your handling code here:
-        // Clear the previous records from the text area
+        // Clear previous records
         MonitoringTA.setText("");
 
-        // Get all monitoring records from MethodsManager
+        // Retrieve all Monitoring records from MethodsManager
         ArrayList<Monitoring> records = manager.displayMonitoring();
 
-        // Display each monitoring record's details
+        // Check whether the list is empty
+        if (records == null || records.isEmpty()) {
+            JOptionPane.showMessageDialog(this,
+                    "No monitoring records available.");
+            return;
+        }
+
+        // Display all records in the text area
         for (Monitoring monitoring : records) {
 
-            MonitoringTA.append(monitoring.getDetails()
+            MonitoringTA.append(
+                    monitoring.getDetails()
                     + "\nNumber Seen: " + monitoring.getNumberSeen()
                     + "\nBehaviour: " + monitoring.getBehaviour()
                     + "\nDescription: " + monitoring.getDescription()
-                    + "\n-----------------------------\n");
-        }
-
-        // Check whether the ArrayList is empty
-        if (records.isEmpty()) {
-
-            JOptionPane.showMessageDialog(this,
-                    "No monitoring records available.");
+                    + "\n-----------------------------\n"
+            );
         }
     }//GEN-LAST:event_DisplayBtnActionPerformed
 
