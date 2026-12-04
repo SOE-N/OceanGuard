@@ -7,6 +7,7 @@ package pollution;
  */
 public class CleanupEvent implements Serializable{    
 
+    // Attributes for the cleanup event
     private String eventId;
     private String incidentId;
     private String date;
