@@ -136,68 +136,54 @@ public class RecordCleanupForm extends javax.swing.JFrame {
 
     private void submitBTNActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_submitBTNActionPerformed
         // TODO add your handling code here:
-      // get what the user typed in the boxes and picked in the dropdowns
-        String location = PollutionManager.clean(locationTXT.getText());   // clean() removes any | so it can't mess up the save file
-        String date = dateTXT.getText().trim();
-        String type = (String) incidentTypeCMB.getSelectedItem();          // Oil Spill, Plastic Waste, etc
-        String severity = (String) severityCMB.getSelectedItem();
-        String description = PollutionManager.clean(descriptionTEXT.getText());
+         PollutionManager manager = PollutionManager.shared;
  
-        // check the input is ok before saving anything
-        if (location.isEmpty()) {
-            javax.swing.JOptionPane.showMessageDialog(this, "Please enter a location.");
-            return;   // stop here so nothing gets saved
+        // the incident ID they typed has to be a real one
+        // findById gives back null if there is no incident with that ID
+        PollutionIncident incident = manager.findById(targetIncidentTXT.getText().trim());
+        if (incident == null) {
+            javax.swing.JOptionPane.showMessageDialog(this,
+                    "That incident doesn't exist. Check the ID in the Incidents Log (like INC-1).");
+            return;
         }
+ 
+        // check the rest of the boxes
+        String date = dateTXT.getText().trim();
         if (!PollutionManager.isValidDate(date)) {
             javax.swing.JOptionPane.showMessageDialog(this, "Date must look like 2026-11-29.");
             return;
         }
-        if (description.isEmpty()) {
-            description = "No description";   // so the saved line never has an empty gap
+        String team = PollutionManager.clean(cleanupTeamTXT.getText());
+        if (team.isEmpty()) {
+            javax.swing.JOptionPane.showMessageDialog(this, "Please enter the team name.");
+            return;
         }
  
-        // the form has no box for the amount, so we ask for it in a popup
-        // liquids (oil, chemicals) are measured in litres, solids (plastic, debris) in kg
-        boolean liquid = PollutionManager.isLiquid(type);
-        String question = "Weight (kg):";
-        if (liquid) {
-            question = "Volume (litres):";
-        }
-        String answer = javax.swing.JOptionPane.showInputDialog(this, question);
-        if (answer == null) {
-            return;   // if they pressed Cancel
-        }
- 
-        // turn the text they typed into a number
-        double amount;
+        // turn the waste text into a number
+        double kg;
         try {
-            amount = Double.parseDouble(answer.trim());
+            kg = Double.parseDouble(wasteTXT.getText().trim());
         } catch (NumberFormatException ex) {
-            // this happens if they type letters instead of a number
-            javax.swing.JOptionPane.showMessageDialog(this, "The amount must be a number.");
+            javax.swing.JOptionPane.showMessageDialog(this, "Waste collected must be a number.");
             return;
         }
-        if (amount <= 0) {
-            javax.swing.JOptionPane.showMessageDialog(this, "The amount must be more than 0.");
+        if (kg <= 0) {
+            javax.swing.JOptionPane.showMessageDialog(this, "Waste collected must be more than 0.");
             return;
         }
  
-        // make the right kind of incident (liquid or solid), both are a PollutionIncident
-        PollutionManager manager = PollutionManager.shared;
-        String id = manager.generateIncidentId();   // INC-1, INC-2...
-        PollutionIncident incident;
-        if (liquid) {
-            incident = new LiquidPollutionIncident(id, location, date, type, severity, description, amount);
-        } else {
-            incident = new SolidWasteIncident(id, location, date, type, severity, description, amount);
-        }
+        // make the cleanup, linked to the incident by its ID, and add it to the list
+        manager.addCleanup(new CleanupEvent(manager.generateCleanupId(),
+                incident.getIncidentId(), date, team, kg));
  
-        // add it to the list, then save the list to the file
-        manager.addIncident(incident);
+        // once somebody cleans it up the incident is no longer just "Reported"
+        incident.updateStatus("In Progress");
         manager.saveToFile();
  
-        javax.swing.JOptionPane.showMessageDialog(this, "Incident " + id + " reported!");
-        this.dispose();   // close this form and go back to the pollution menu
+        // show how much has been collected in total for this incident
+        javax.swing.JOptionPane.showMessageDialog(this, "Cleanup logged! Total collected for "
+                + incident.getIncidentId() + " so far: " + manager.getTotalWasteFor(incident.getIncidentId()) + " kg");
+        this.dispose();   // close this form
     }//GEN-LAST:event_submitBTNActionPerformed
 
     private void closeBTNActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_closeBTNActionPerformed
