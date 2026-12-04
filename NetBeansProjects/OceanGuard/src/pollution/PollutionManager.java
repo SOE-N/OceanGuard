@@ -17,9 +17,9 @@ public class PollutionManager implements PollutionInterface{
     // all the forms use this one manager so they share the same data
     public static PollutionManager shared = new PollutionManager();
 
-    private ArrayList<PollutionIncident> incidents = new ArrayList<>();
-    private ArrayList<CleanupEvent> cleanups = new ArrayList<>();
-
+    private ArrayList<PollutionIncident> incidents;
+    private ArrayList<CleanupEvent> cleanups;
+    
     public PollutionManager() {
         loadFromFile();
     }
