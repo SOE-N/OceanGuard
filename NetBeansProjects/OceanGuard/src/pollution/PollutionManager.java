@@ -114,72 +114,27 @@ public class PollutionManager implements PollutionInterface{
         io.saveCleanups(cleanups);
     }
 
-    // ----- ids -----
-
-    // INC-1, INC-2, ... uses the first number that isn't taken
+    // Generate the first unused incident ID.
     public String generateIncidentId() {
-        int n = 1;
-        while (findById("INC-" + n) != null) {
-            n++;
+        int number = 1;
+        while (findById("INC-" + number) != null) {
+            number++;
         }
-        return "INC-" + n;
+        return "INC-" + number;
     }
 
     public String generateCleanupId() {
         return "CLN-" + (cleanups.size() + 1);
     }
 
-    // ----- save to file -----
-
+    // Save and reload records through the IO manager.
     public void saveToFile() {
-        try {
-            PrintWriter out = new PrintWriter(new File("pollution_incidents.txt"));
-            for (PollutionIncident i : incidents) {
-                out.println(i.toFileString());
-            }
-            out.close();
-
-            PrintWriter out2 = new PrintWriter(new File("pollution_cleanups.txt"));
-            for (CleanupEvent c : cleanups) {
-                out2.println(c.toFileString());
-            }
-            out2.close();
-        } catch (FileNotFoundException e) {
-            System.out.println("Could not save: " + e.getMessage());
-        }   
+        io.saveIncidents(incidents);
+        io.saveCleanups(cleanups);
     }
 
-    // ----- load from file -----
-
     public void loadFromFile() {
-        try {
-            Scanner in = new Scanner(new File("pollution_incidents.txt"));
-            while (in.hasNextLine()) {
-                // id | type | location | date | status | severity | description | amount
-                String[] p = in.nextLine().split("\\|");
-                double amount = Double.parseDouble(p[7]);
-                PollutionIncident inc;
-                if (isLiquid(p[1])) {
-                    inc = new LiquidPollutionIncident(p[0], p[2], p[3], p[1], p[5], p[6], amount);
-                } else {
-                    inc = new SolidWasteIncident(p[0], p[2], p[3], p[1], p[5], p[6], amount);
-                }
-                inc.updateStatus(p[4]);
-                incidents.add(inc);
-            }
-            in.close();
-
-            Scanner in2 = new Scanner(new File("pollution_cleanups.txt"));
-            while (in2.hasNextLine()) {
-                // id | incidentId | date | team | kg
-                String[] p = in2.nextLine().split("\\|");
-                cleanups.add(new CleanupEvent(p[0], p[1], p[2], p[3], Double.parseDouble(p[4])));
-            }
-            in2.close();
-        } catch (FileNotFoundException e) {
-            // no file yet (first time running), so the lists just start empty
-        } catch (RuntimeException e) {
-            System.out.println("Problem reading the pollution files. Delete the two pollution .txt files and try again.");
-        }
+        incidents = io.loadIncidents();
+        cleanups = io.loadCleanups();
     }
 }
