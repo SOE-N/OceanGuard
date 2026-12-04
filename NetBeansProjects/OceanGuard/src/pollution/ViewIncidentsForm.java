@@ -169,26 +169,25 @@ public class ViewIncidentsForm extends javax.swing.JFrame {
 
     private void viewBTNActionPerformed(java.awt.event.ActionEvent evt) {                                        
         // TODO add your handling code here:
-       // clear the search box and show every incident again
+        // clear the search box and show every incident again
         searchTF.setText("");
         showIncidents(PollutionManager.shared.getIncidents());
     }                                       
 
     private void deleteBTNActionPerformed(java.awt.event.ActionEvent evt) {                                          
         // TODO add your handling code here:
-       // interpreting what row the user clicked. getSelectedRow gives -1 if they didn't click one
+        // which row did they click? getSelectedRow gives -1 if they didn't click one
         int row = incidentsTBL.getSelectedRow();
         if (row < 0) {
             javax.swing.JOptionPane.showMessageDialog(this, "Click an incident in the table first.");
             return;
         }
-
+ 
         // column 0 of the table is the ID
         String id = (String) incidentsTBL.getValueAt(row, 0);
-
+ 
         // ask first so they don't delete by accident
-        int choice = javax.swing.JOptionPane.showConfirmDialog(this,
-                "Delete " + id + " and its cleanups?", "Delete", javax.swing.JOptionPane.YES_NO_OPTION);
+        int choice = javax.swing.JOptionPane.showConfirmDialog(this,  "Delete " + id + " and its cleanups?", "Delete", javax.swing.JOptionPane.YES_NO_OPTION);
         if (choice == javax.swing.JOptionPane.YES_OPTION) {
             PollutionManager.shared.deleteIncident(id);   // the manager also saves to the file
             showIncidents(PollutionManager.shared.getIncidents());   // refresh the table
