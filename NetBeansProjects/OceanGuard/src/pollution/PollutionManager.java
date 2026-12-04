@@ -1,10 +1,6 @@
 package pollution;
 
-import java.io.File;
-import java.io.FileNotFoundException;
-import java.io.PrintWriter;
 import java.util.ArrayList;
-import java.util.Scanner;
 
 /**
  * Keeps the list of incidents and the list of cleanups.
