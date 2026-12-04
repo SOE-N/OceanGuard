@@ -1,5 +1,5 @@
 package pollution;
-
+import java.io.Serializable;
 /**
  * Parent class for the pollution incidents.
  * LiquidPollutionIncident and SolidWasteIncident extend this class.
