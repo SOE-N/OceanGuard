@@ -3,6 +3,9 @@
  * Click nbfs://nbhost/SystemFileSystem/Templates/GUIForms/JFrame.java to edit this template
  */
 package fishing;
+import javax.swing.JOptionPane;
+import javax.swing.table.DefaultTableModel;
+import java.util.ArrayList;
 
 /**
  *
@@ -17,6 +20,32 @@ public class ManageBoatsForm extends javax.swing.JFrame {
      */
     public ManageBoatsForm() {
         initComponents();
+        tblBoats.setDefaultEditor(Object.class, null);
+        displayBoats();
+    }
+    
+    
+    // Display all registered boats
+    public void displayBoats() {
+
+        DefaultTableModel model =
+                (DefaultTableModel) tblBoats.getModel();
+
+        model.setRowCount(0);
+
+        ArrayList<FishingBoat> boats =
+                FishingMenu.manager.getBoats();
+
+        for (int i = 0; i < boats.size(); i++) {
+
+            FishingBoat boat = boats.get(i);
+
+            model.addRow(new Object[]{
+                boat.getBoatId(),
+                boat.getBoatName(),
+                boat.getOwnerName()
+            });
+        }
     }
 
     /**
@@ -72,11 +101,13 @@ public class ManageBoatsForm extends javax.swing.JFrame {
         jScrollPane1.setViewportView(tblBoats);
 
         btnAddBoat.setText("Add Boat");
+        btnAddBoat.addActionListener(this::btnAddBoatActionPerformed);
 
         jLabel6.setFont(new java.awt.Font("Segoe UI", 1, 14)); // NOI18N
         jLabel6.setText("Registered Boats");
 
         btnDeleteBoat.setText("Delete Boat");
+        btnDeleteBoat.addActionListener(this::btnDeleteBoatActionPerformed);
 
         btnBack.setText("Back");
         btnBack.addActionListener(this::btnBackActionPerformed);
@@ -157,6 +188,65 @@ public class ManageBoatsForm extends javax.swing.JFrame {
         this.dispose();
 
     }//GEN-LAST:event_btnBackActionPerformed
+
+    private void btnAddBoatActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnAddBoatActionPerformed
+        // TODO add your handling code here:
+        String id = txtBoatId.getText().trim();
+        String name = txtBoatName.getText().trim();
+        String owner = txtOwnerName.getText().trim();
+
+        // Validate empty fields
+        if (id.isEmpty() || name.isEmpty() || owner.isEmpty()) {
+            JOptionPane.showMessageDialog(this,
+                    "Please complete all fields.");
+            return;
+        }
+
+        // Check if the boat already exists
+        if (FishingMenu.manager.searchBoat(id) != null) {
+            JOptionPane.showMessageDialog(this,
+                    "This Boat ID already exists.");
+            return;
+        }
+
+        FishingBoat boat = new FishingBoat(id, name, owner);
+
+        FishingMenu.manager.addBoat(boat);
+
+        displayBoats();
+
+        txtBoatId.setText("");
+        txtBoatName.setText("");
+        txtOwnerName.setText("");
+
+        JOptionPane.showMessageDialog(this,
+                "Boat registered successfully.");
+    }//GEN-LAST:event_btnAddBoatActionPerformed
+
+    private void btnDeleteBoatActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnDeleteBoatActionPerformed
+        // TODO add your handling code here:
+        int selectedRow = tblBoats.getSelectedRow();
+        if (selectedRow == -1) {
+            JOptionPane.showMessageDialog(this,
+                    "Please select a boat.");
+            return;
+        }
+
+        int confirm = JOptionPane.showConfirmDialog(this,
+                "Do you want to delete this boat?",
+                "Delete Boat",
+                JOptionPane.YES_NO_OPTION);
+
+        if (confirm == JOptionPane.YES_OPTION) {
+
+            FishingMenu.manager.deleteBoat(selectedRow);
+
+            displayBoats();
+
+            JOptionPane.showMessageDialog(this,
+                    "Boat deleted successfully.");
+        }
+    }//GEN-LAST:event_btnDeleteBoatActionPerformed
 
     /**
      * @param args the command line arguments

@@ -63,6 +63,7 @@ public class RegisterCatchForm extends javax.swing.JFrame {
         lblCatchLimit.setText("Catch Limit (kg)");
 
         btnSaveCatch.setText("Save Catch");
+        btnSaveCatch.addActionListener(this::btnSaveCatchActionPerformed);
 
         btnBack.setText("Back");
         btnBack.addActionListener(this::btnBackActionPerformed);
@@ -89,13 +90,10 @@ public class RegisterCatchForm extends javax.swing.JFrame {
                                         .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
                                             .addComponent(lblFishingType)
                                             .addComponent(cmbFishingType, javax.swing.GroupLayout.PREFERRED_SIZE, 200, javax.swing.GroupLayout.PREFERRED_SIZE))
+                                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
                                         .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                                            .addGroup(layout.createSequentialGroup()
-                                                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                                                .addComponent(lblCatchLimit))
-                                            .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, layout.createSequentialGroup()
-                                                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                                                .addComponent(txtCatchLimit, javax.swing.GroupLayout.PREFERRED_SIZE, 200, javax.swing.GroupLayout.PREFERRED_SIZE))))
+                                            .addComponent(lblCatchLimit, javax.swing.GroupLayout.Alignment.TRAILING)
+                                            .addComponent(txtCatchLimit, javax.swing.GroupLayout.Alignment.TRAILING, javax.swing.GroupLayout.PREFERRED_SIZE, 200, javax.swing.GroupLayout.PREFERRED_SIZE)))
                                     .addGroup(layout.createSequentialGroup()
                                         .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
                                             .addComponent(txtLocation, javax.swing.GroupLayout.PREFERRED_SIZE, 200, javax.swing.GroupLayout.PREFERRED_SIZE)
@@ -173,6 +171,70 @@ public class RegisterCatchForm extends javax.swing.JFrame {
         menu.setVisible(true);
         this.dispose();
     }//GEN-LAST:event_btnBackActionPerformed
+
+    private void btnSaveCatchActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnSaveCatchActionPerformed
+        // TODO add your handling code here:
+        String species = txtSpecies.getText().trim();
+        String location = txtLocation.getText().trim();
+        String date = txtDate.getText().trim();
+        String type = cmbFishingType.getSelectedItem().toString();
+
+        // Check for empty fields
+        if (species.isEmpty() || location.isEmpty() || date.isEmpty()
+                || txtQuantity.getText().trim().isEmpty()
+                || txtCatchLimit.getText().trim().isEmpty()) {
+
+            javax.swing.JOptionPane.showMessageDialog(this,
+                    "Please complete all fields.");
+            return;
+        }
+
+        try {
+            double quantity = Double.parseDouble(txtQuantity.getText());
+            double limit = Double.parseDouble(txtCatchLimit.getText());
+
+            if (!Double.isFinite(quantity) || !Double.isFinite(limit)
+                    || quantity <= 0 || limit <= 0) {
+                javax.swing.JOptionPane.showMessageDialog(this,
+                        "Quantity and limit must be positive numbers.");
+                return;
+            }
+
+            FishingActivity activity;
+
+            // Create the correct type of fishing activity
+            if (type.equals("Commercial")) {
+                activity = new CommercialFishing(species, quantity,
+                        location, date, limit);
+            } else {
+                activity = new RecreationalFishing(species, quantity,
+                        location, date, limit);
+            }
+
+            FishingMenu.manager.addRecord(activity);
+
+            // Check the configured fishing limit
+            if (activity.isWithinLimit()) {
+                javax.swing.JOptionPane.showMessageDialog(this,
+                        "Catch registered successfully.");
+            } else {
+                javax.swing.JOptionPane.showMessageDialog(this,
+                        "Catch registered. Warning: Catch limit exceeded!");
+            }
+
+            // Clear the form
+            txtSpecies.setText("");
+            txtQuantity.setText("");
+            txtLocation.setText("");
+            txtDate.setText("");
+            txtCatchLimit.setText("");
+
+        } catch (NumberFormatException e) {
+            javax.swing.JOptionPane.showMessageDialog(this,
+                    "Please enter valid numbers.");
+        }
+
+    }//GEN-LAST:event_btnSaveCatchActionPerformed
 
     /**
      * @param args the command line arguments

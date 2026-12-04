@@ -4,31 +4,28 @@
  */
 package marinewildlife;
 
-/**
- *
- * @author travislixx
- */
-public class ConservationRecord {
-    // Common attributes shared by both child classes
+import java.io.Serializable;
+
+public abstract class ConservationRecord implements Serializable{
+
     private String recordID;
     private String species;
     private String location;
     private String date;
 
-    // Constructor
-
     public ConservationRecord() {
     }
-    
-    
-    public ConservationRecord(String recordID, String species,String location, String date) {
+
+    public ConservationRecord(String recordID, String species,
+            String location, String date) {
+
         this.recordID = recordID;
         this.species = species;
         this.location = location;
         this.date = date;
     }
 
-    // Getters
+    
     public String getRecordID() {
         return recordID;
     }
@@ -45,7 +42,7 @@ public class ConservationRecord {
         return date;
     }
 
-    // Setters
+    
     public void setRecordID(String recordID) {
         this.recordID = recordID;
     }
@@ -62,19 +59,19 @@ public class ConservationRecord {
         this.date = date;
     }
 
-    @Override
-    public String toString() {
-        return "ConservationRecord{" + "recordID=" + recordID + ", species=" + species + ", location=" + location + ", date=" + date + '}';
-    }
-    
-    
-
-    // Display common record details
     public String getDetails() {
         return "Record ID: " + recordID
                 + "\nSpecies: " + species
                 + "\nLocation: " + location
                 + "\nDate: " + date;
     }
-    
+
+    @Override
+    public String toString() {
+        return "ConservationRecord{"
+                + "recordID=" + recordID
+                + ", species=" + species
+                + ", location=" + location
+                + ", date=" + date + '}';
+    }
 }

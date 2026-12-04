@@ -58,6 +58,7 @@ public class CheckLimitsForm extends javax.swing.JFrame {
         jLabel5.setText("Permitted Limit (kg)");
 
         btnCheckLimit.setText("Check Limit");
+        btnCheckLimit.addActionListener(this::btnCheckLimitActionPerformed);
 
         lblResult.setText("Result");
 
@@ -111,9 +112,9 @@ public class CheckLimitsForm extends javax.swing.JFrame {
                     .addComponent(jLabel4)
                     .addComponent(jLabel5))
                 .addGap(18, 18, 18)
-                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
-                    .addComponent(txtQuantity, javax.swing.GroupLayout.PREFERRED_SIZE, 30, javax.swing.GroupLayout.PREFERRED_SIZE)
-                    .addComponent(txtLimit, javax.swing.GroupLayout.PREFERRED_SIZE, 30, javax.swing.GroupLayout.PREFERRED_SIZE))
+                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                    .addComponent(txtLimit, javax.swing.GroupLayout.PREFERRED_SIZE, 30, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(txtQuantity, javax.swing.GroupLayout.PREFERRED_SIZE, 30, javax.swing.GroupLayout.PREFERRED_SIZE))
                 .addGap(18, 18, 18)
                 .addComponent(btnCheckLimit, javax.swing.GroupLayout.PREFERRED_SIZE, 33, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addGap(43, 43, 43)
@@ -138,6 +139,54 @@ public class CheckLimitsForm extends javax.swing.JFrame {
         this.dispose();
 
     }//GEN-LAST:event_btnBackActionPerformed
+
+    private void btnCheckLimitActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnCheckLimitActionPerformed
+        // TODO add your handling code here:
+        String species = txtSpecies.getText().trim();
+
+        // Check for empty fields
+        if (species.isEmpty()
+                || txtQuantity.getText().trim().isEmpty()
+                || txtLimit.getText().trim().isEmpty()) {
+
+            javax.swing.JOptionPane.showMessageDialog(this,
+                    "Please complete all fields.");
+            return;
+        }
+
+        try {
+            double quantity = Double.parseDouble(txtQuantity.getText());
+            double limit = Double.parseDouble(txtLimit.getText());
+
+            if (!Double.isFinite(quantity) || !Double.isFinite(limit)
+                    || quantity <= 0 || limit <= 0) {
+
+                javax.swing.JOptionPane.showMessageDialog(this,
+                        "Please enter positive numbers.");
+                return;
+            }
+
+            // Check if the catch exceeds the limit
+            if (quantity <= limit) {
+
+                lblResult.setText("Catch is within the permitted limit.");
+                lblResult.setForeground(java.awt.Color.GREEN.darker());
+
+            } else {
+
+                double excess = quantity - limit;
+
+                lblResult.setText("Catch limit exceeded by " + excess + " kg.");
+                lblResult.setForeground(java.awt.Color.RED);
+            }
+
+        } catch (NumberFormatException e) {
+
+            javax.swing.JOptionPane.showMessageDialog(this,
+                    "Please enter valid numbers.");
+        }
+
+    }//GEN-LAST:event_btnCheckLimitActionPerformed
 
     /**
      * @param args the command line arguments

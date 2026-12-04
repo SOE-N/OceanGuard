@@ -1,146 +1,148 @@
 /*
  * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
- * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
+ * Click nbfs://nbhost/SystemFileSystem/Templates/GUIForms/JFrame.java to edit this template
  */
 package mainmenu;
-
+import marinewildlife.WildlifeUI;
+import fishing.FishingMenu;
+import java.awt.*;
 /**
  *
  * @author Soe
  */
-
-
-import javax.swing.*;
-import java.awt.*;
-
-// Import the WildlifeUI class from the marinewildlife package
-import marinewildlife.WildlifeUI;
-import fishing.FishingMenu;
-public class MainMenu extends JFrame {
-
-    // Declare objects
-    private JLabel title;
-    private JPanel panel;
-    private JButton btnPollution;
-    private JButton btnWildlife;
-    private JButton btnFishing;
-    private JButton btnExit;
+public class MainMenu extends javax.swing.JFrame {
     
-    // creating a new object
-    WildlifeUI wildlife = new WildlifeUI();
+    private static final java.util.logging.Logger logger = java.util.logging.Logger.getLogger(MainMenu.class.getName());
 
-    
+    /**
+     * Creates new form MainMenu
+     */
     public MainMenu() {
-        
-        setTitle("OceanGuard");  // Set the title of the application window
-        setSize(500, 500); // Set the window width and height       
-        setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE); // Close the application when the main menu is closed      
-        setLocationRelativeTo(null); // Display the window in the centre of the screen
-        
-        panel = new JPanel();
-        //panel.setLayout(null);   
-        panel.setLayout(new BoxLayout(panel, BoxLayout.Y_AXIS));// Arrange the components vertically
-        // panel.setBackground(Color.GRAY);
-        add(panel); // Add the panel to the main window
-    
-        // Create title
-        title = new JLabel("OceanGuard Application");
-        title.setFont(new java.awt.Font("Times New Roman", Font.BOLD, 45));
-        //title.setBounds(75, 40, 350, 80);
-        //panel.add(title);
-
-        // Create buttons
-        btnPollution = new JButton("Marine Pollution Management");
-        btnPollution.setPreferredSize(new Dimension(350, 80));
-        btnPollution.setMaximumSize(new Dimension(350, 80));
-        //btnPollution.setBounds(100, 150, 300, 80);       
-        //panel.add(btnPollution);
-
-        btnWildlife = new JButton("Marine Wildlife Conservation");
-        btnWildlife.setPreferredSize(new Dimension(350, 80));
-        btnWildlife.setMaximumSize(new Dimension(350, 80));
-        //btnWildlife.setBounds(100, 250, 300, 80);
-        //panel.add(btnWildlife);
-
-        btnFishing = new JButton("Sustainable Fishing Management");
-        btnFishing.setPreferredSize(new Dimension(350, 80));
-        btnFishing.setMaximumSize(new Dimension(350, 80));
-        //btnFishing.setBounds(100, 350, 300, 80);
-        //panel.add(btnFishing);
-        
-        btnExit = new JButton("Exit");
-        btnExit.setPreferredSize(new Dimension(200, 50));
-        btnExit.setMaximumSize(new Dimension(200, 50));
-        
-        
-        // Centre components horizontally
-        title.setAlignmentX(CENTER_ALIGNMENT);
-        btnPollution.setAlignmentX(CENTER_ALIGNMENT);
-        btnWildlife.setAlignmentX(CENTER_ALIGNMENT);
-        btnFishing.setAlignmentX(CENTER_ALIGNMENT);
-        btnExit.setAlignmentX(CENTER_ALIGNMENT);
-
-        // Add spacing and components to the panel
-        // Add 30 pixels of vertical spacing above the title
-        panel.add(Box.createVerticalStrut(30));
-        panel.add(title);
-        panel.add(Box.createVerticalStrut(30)); // Add 30 pixels of vertical spacing below the title
-        
-        
-        panel.add(Box.createVerticalStrut(30));
-        panel.add(btnPollution);
-        
-        panel.add(Box.createVerticalStrut(15));
-        panel.add(btnWildlife);
-        
-        panel.add(Box.createVerticalStrut(15));
-        panel.add(btnFishing);
-        
-        panel.add(Box.createVerticalStrut(20));
-        panel.add(btnExit);
-        
-        panel.add(Box.createVerticalStrut(30)); 
-
-        
-        
-        // Open the Wildlife section
-        btnWildlife.addActionListener(e -> { //( e -> )Lambda expression receiving the event
-             openWildlife(); //  Calls the openWildlife() method
-        });
-        
-        // Open the Fishing section
-        btnFishing.addActionListener(e -> {
-            openFishing();
-        });
-        
-        // Add an ActionListener to the Exit button
-        btnExit.addActionListener(e -> {
-            System.exit(0); // Terminate the entire application
-        });
-        
-        
-        
+        initComponents();
+        MainLB.setForeground(Color.WHITE);
     }
 
-    // Method reserved for opening the Pollution section later
-    public void openPollution() {
-        // Connect Member 1's section later
-    }
+    /**
+     * This method is called from within the constructor to initialize the form.
+     * WARNING: Do NOT modify this code. The content of this method is always
+     * regenerated by the Form Editor.
+     */
+    @SuppressWarnings("unchecked")
+    // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
+    private void initComponents() {
 
-    // Method to open the Wildlife section
-    public void openWildlife() {       
-        wildlife.setVisible(true); // Create and display the WildlifeUI window       
-        this.dispose(); // Close the main menu window
-    }
+        mainP = new javax.swing.JPanel();
+        MainLB = new javax.swing.JLabel();
+        PollutionBtn = new javax.swing.JButton();
+        ConservationBtn = new javax.swing.JButton();
+        FishingBtn = new javax.swing.JButton();
+        ExitBtn = new javax.swing.JButton();
+        backgroundLB = new javax.swing.JLabel();
 
-    // Method reserved for opening the Fishing section later
-    public void openFishing() {
-        // Connect Member 3's section later
-         FishingMenu fishing = new FishingMenu();
-        fishing.setLocationRelativeTo(null);
+        setDefaultCloseOperation(javax.swing.WindowConstants.EXIT_ON_CLOSE);
+
+        mainP.setLayout(new org.netbeans.lib.awtextra.AbsoluteLayout());
+
+        MainLB.setFont(new java.awt.Font("Times New Roman", 0, 36)); // NOI18N
+        MainLB.setText("OceanGuard Application");
+        mainP.add(MainLB, new org.netbeans.lib.awtextra.AbsoluteConstraints(280, 50, -1, -1));
+
+        PollutionBtn.setFont(new java.awt.Font("Times New Roman", 0, 13)); // NOI18N
+        PollutionBtn.setText("Marine Pollution Management");
+        PollutionBtn.addActionListener(this::PollutionBtnActionPerformed);
+        mainP.add(PollutionBtn, new org.netbeans.lib.awtextra.AbsoluteConstraints(340, 140, 230, 40));
+
+        ConservationBtn.setFont(new java.awt.Font("Times New Roman", 0, 13)); // NOI18N
+        ConservationBtn.setText("Marine Wildlife Conservation");
+        ConservationBtn.addActionListener(this::ConservationBtnActionPerformed);
+        mainP.add(ConservationBtn, new org.netbeans.lib.awtextra.AbsoluteConstraints(340, 210, 230, 40));
+
+        FishingBtn.setBackground(new java.awt.Color(51, 255, 153));
+        FishingBtn.setFont(new java.awt.Font("Times New Roman", 0, 13)); // NOI18N
+        FishingBtn.setText("Sustainable Fishing Management");
+        FishingBtn.addActionListener(this::FishingBtnActionPerformed);
+        mainP.add(FishingBtn, new org.netbeans.lib.awtextra.AbsoluteConstraints(340, 280, 230, 40));
+
+        ExitBtn.setFont(new java.awt.Font("Times New Roman", 0, 13)); // NOI18N
+        ExitBtn.setText("Exit");
+        ExitBtn.addActionListener(this::ExitBtnActionPerformed);
+        mainP.add(ExitBtn, new org.netbeans.lib.awtextra.AbsoluteConstraints(420, 360, -1, -1));
+
+        backgroundLB.setIcon(new javax.swing.ImageIcon(getClass().getResource("/mainmenu/background.png"))); // NOI18N
+        mainP.add(backgroundLB, new org.netbeans.lib.awtextra.AbsoluteConstraints(0, 0, 930, 570));
+
+        javax.swing.GroupLayout layout = new javax.swing.GroupLayout(getContentPane());
+        getContentPane().setLayout(layout);
+        layout.setHorizontalGroup(
+            layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addComponent(mainP, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+        );
+        layout.setVerticalGroup(
+            layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addComponent(mainP, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+        );
+
+        pack();
+        setLocationRelativeTo(null);
+    }// </editor-fold>//GEN-END:initComponents
+
+    private void PollutionBtnActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_PollutionBtnActionPerformed
+        // TODO add your handling code here:
+    }//GEN-LAST:event_PollutionBtnActionPerformed
+
+    private void ConservationBtnActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_ConservationBtnActionPerformed
+        // TODO add your handling code here:
+        WildlifeUI wildlife = new WildlifeUI();
+        wildlife.setVisible(true);
+        
+        dispose();
+    }//GEN-LAST:event_ConservationBtnActionPerformed
+
+    private void FishingBtnActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_FishingBtnActionPerformed
+        // TODO add your handling code here:
+        FishingMenu fishing = new FishingMenu();
         fishing.setVisible(true);
-        this.dispose();
+        dispose();
+    }//GEN-LAST:event_FishingBtnActionPerformed
+
+    private void ExitBtnActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_ExitBtnActionPerformed
+        // TODO add your handling code here:
+        dispose();
+        System.exit(0);
+    }//GEN-LAST:event_ExitBtnActionPerformed
+
+    /**
+     * @param args the command line arguments
+     */
+    public static void main(String args[]) {
+        /* Set the Nimbus look and feel */
+        //<editor-fold defaultstate="collapsed" desc=" Look and feel setting code (optional) ">
+        /* If Nimbus (introduced in Java SE 6) is not available, stay with the default look and feel.
+         * For details see http://download.oracle.com/javase/tutorial/uiswing/lookandfeel/plaf.html 
+         */
+        try {
+            for (javax.swing.UIManager.LookAndFeelInfo info : javax.swing.UIManager.getInstalledLookAndFeels()) {
+                if ("Nimbus".equals(info.getName())) {
+                    javax.swing.UIManager.setLookAndFeel(info.getClassName());
+                    break;
+                }
+            }
+        } catch (ReflectiveOperationException | javax.swing.UnsupportedLookAndFeelException ex) {
+            logger.log(java.util.logging.Level.SEVERE, null, ex);
+        }
+        //</editor-fold>
+
+        /* Create and display the form */
+        java.awt.EventQueue.invokeLater(() -> new MainMenu().setVisible(true));
     }
-    
-    
+
+    // Variables declaration - do not modify//GEN-BEGIN:variables
+    private javax.swing.JButton ConservationBtn;
+    private javax.swing.JButton ExitBtn;
+    private javax.swing.JButton FishingBtn;
+    private javax.swing.JLabel MainLB;
+    private javax.swing.JButton PollutionBtn;
+    private javax.swing.JLabel backgroundLB;
+    private javax.swing.JPanel mainP;
+    // End of variables declaration//GEN-END:variables
 }

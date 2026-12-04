@@ -9,7 +9,7 @@ package fishing;
  * @author jubal_zfmw2w2
  */
 public class FishingMenu extends javax.swing.JFrame {
-    
+    public static FishingManager manager = new FishingManager();
     private static final java.util.logging.Logger logger = java.util.logging.Logger.getLogger(FishingMenu.class.getName());
 
     /**

@@ -3,6 +3,9 @@
  * Click nbfs://nbhost/SystemFileSystem/Templates/GUIForms/JFrame.java to edit this template
  */
 package fishing;
+import javax.swing.table.DefaultTableModel;
+import javax.swing.JOptionPane;
+import java.util.ArrayList;
 
 /**
  *
@@ -17,6 +20,45 @@ public class ViewRecordsForm extends javax.swing.JFrame {
      */
     public ViewRecordsForm() {
         initComponents();
+         tblFishingRecords.setDefaultEditor(Object.class, null);
+        displayRecords("");
+    }
+    // Display fishing records in the table
+    public void displayRecords(String search) {
+
+        DefaultTableModel model =
+                (DefaultTableModel) tblFishingRecords.getModel();
+
+        model.setRowCount(0);
+
+        ArrayList<FishingActivity> records =
+                FishingMenu.manager.getRecords();
+
+        for (int i = 0; i < records.size(); i++) {
+
+            FishingActivity activity = records.get(i);
+
+            if (search.isEmpty()
+                    || activity.getSpecies().equalsIgnoreCase(search)) {
+
+                String type;
+
+                if (activity instanceof CommercialFishing) {
+                    type = "Commercial";
+                } else {
+                    type = "Recreational";
+                }
+
+                model.addRow(new Object[]{
+                    activity.getSpecies(),
+                    activity.getQuantity(),
+                    activity.getLocation(),
+                    activity.getDate(),
+                    type,
+                    activity.getCatchLimit()
+                });
+            }
+        }
     }
 
     /**
@@ -65,6 +107,7 @@ public class ViewRecordsForm extends javax.swing.JFrame {
         jScrollPane1.setViewportView(tblFishingRecords);
 
         btnDelete.setText("Delete Record");
+        btnDelete.addActionListener(this::btnDeleteActionPerformed);
 
         btnBack.setText("Back");
         btnBack.addActionListener(this::btnBackActionPerformed);
@@ -124,6 +167,12 @@ public class ViewRecordsForm extends javax.swing.JFrame {
 
     private void btnSearchActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnSearchActionPerformed
         // TODO add your handling code here:
+        String search = txtSearch.getText().trim();
+        displayRecords(search);
+        if (tblFishingRecords.getRowCount() == 0) {
+            JOptionPane.showMessageDialog(this,
+            "No fishing records found.");
+        }
     }//GEN-LAST:event_btnSearchActionPerformed
 
     private void btnBackActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnBackActionPerformed
@@ -133,6 +182,49 @@ public class ViewRecordsForm extends javax.swing.JFrame {
         menu.setVisible(true);
         this.dispose();
     }//GEN-LAST:event_btnBackActionPerformed
+
+    private void btnDeleteActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnDeleteActionPerformed
+        // TODO add your handling code here:
+        int selectedRow = tblFishingRecords.getSelectedRow();
+        if (selectedRow == -1) {
+            JOptionPane.showMessageDialog(this,
+                    "Please select a record.");
+            return;
+        }
+
+        int confirm = JOptionPane.showConfirmDialog(this,
+                "Do you want to delete this record?",
+                "Delete Record",
+                JOptionPane.YES_NO_OPTION);
+
+        if (confirm == JOptionPane.YES_OPTION) {
+
+            ArrayList<FishingActivity> records =
+                    FishingMenu.manager.getRecords();
+
+            String search = txtSearch.getText().trim();
+            int row = 0;
+
+            for (int i = 0; i < records.size(); i++) {
+
+                if (search.isEmpty()
+                        || records.get(i).getSpecies().equalsIgnoreCase(search)) {
+
+                    if (row == selectedRow) {
+                        FishingMenu.manager.deleteRecord(i);
+                        break;
+                    }
+
+                    row++;
+                }
+            }
+
+            displayRecords(search);
+
+            JOptionPane.showMessageDialog(this,
+                    "Record deleted successfully.");
+        }
+    }//GEN-LAST:event_btnDeleteActionPerformed
 
     /**
      * @param args the command line arguments

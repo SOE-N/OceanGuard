@@ -9,67 +9,58 @@ package marinewildlife;
  * @author Soe
  */
 
-import javax.swing.*;
-import java.awt.*;
+import java.io.Serializable;
 
-public class Volunteer {
+public class Volunteer implements Serializable{
 
     // Attributes
     private String volunteerID;
-    private String name;
+    private String firstName;
+    private String lastName;
     private String email;
+    private String phone;
+    private String address;
     private String interest;
     private String availability;
-    private int duration;
+    private String duration;
 
-    // Constructor
-    public Volunteer(String volunteerID, String name, String email,
-                     String interest, String availability, int duration) {
+    public Volunteer() {
+    }
 
+    public Volunteer(String volunteerID, String firstName, String lastName, String email, String phone, String address, String interest, String availability, String duration) {
         this.volunteerID = volunteerID;
-        this.name = name;
+        this.firstName = firstName;
+        this.lastName = lastName;
         this.email = email;
+        this.phone = phone;
+        this.address = address;
         this.interest = interest;
         this.availability = availability;
         this.duration = duration;
     }
 
-    // Getters
-    public String getVolunteerID() {
-        return volunteerID;
-    }
-
-    public String getName() {
-        return name;
-    }
-
-    public String getEmail() {
-        return email;
-    }
-
-    public String getInterest() {
-        return interest;
-    }
-
-    public String getAvailability() {
-        return availability;
-    }
-
-    public int getDuration() {
-        return duration;
-    }
-
-    // Setters
     public void setVolunteerID(String volunteerID) {
         this.volunteerID = volunteerID;
     }
 
-    public void setName(String name) {
-        this.name = name;
+    public void setFirstName(String firstName) {
+        this.firstName = firstName;
+    }
+
+    public void setLastName(String lastName) {
+        this.lastName = lastName;
     }
 
     public void setEmail(String email) {
         this.email = email;
+    }
+
+    public void setPhone(String phone) {
+        this.phone = phone;
+    }
+
+    public void setAddress(String address) {
+        this.address = address;
     }
 
     public void setInterest(String interest) {
@@ -80,19 +71,60 @@ public class Volunteer {
         this.availability = availability;
     }
 
-    public void setDuration(int duration) {
+    public void setDuration(String duration) {
         this.duration = duration;
     }
 
-    // Display volunteer details
-    public String getDetails() {
-        return "Volunteer ID: " + volunteerID
-                + "\nName: " + name
-                + "\nEmail: " + email
-                + "\nInterest: " + interest
-                + "\nAvailability: " + availability
-                + "\nDuration: " + duration;
+    public String getVolunteerID() {
+        return volunteerID;
     }
+
+    public String getFirstName() {
+        return firstName;
+    }
+
+    public String getLastName() {
+        return lastName;
+    }
+
+    public String getEmail() {
+        return email;
+    }
+
+    public String getPhone() {
+        return phone;
+    }
+
+    public String getAddress() {
+        return address;
+    }
+
+    public String getInterest() {
+        return interest;
+    }
+
+    public String getAvailability() {
+        return availability;
+    }
+
+    public String getDuration() {
+        return duration;
+    }
+
+    
+    public String getDetails() {
+    return "Volunteer ID: " + volunteerID
+            + "\nFirst Name: " + firstName
+            + "\nLast Name: " + lastName
+            + "\nEmail: " + email
+            + "\nPhone: " + phone
+            + "\nAddress: " + address
+            + "\nInterest: " + interest
+            + "\nAvailability: " + availability
+            + "\nDuration: " + duration;
+}
+
+    
 }
 
 
