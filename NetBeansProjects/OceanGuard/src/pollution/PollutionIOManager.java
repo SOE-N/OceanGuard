@@ -10,15 +10,19 @@ import java.util.ArrayList;
 
 /**
  * Handles saving and loading pollution incidents and cleanup events.
+ * Uses serialization: the whole ArrayList is written to a .dat file in one go
+ * and read back the same way.
+ *
+ * @author Sehej Muruvel
  */
 public class PollutionIOManager {
 
     private static final String INCIDENT_FILE = "pollution_incidents.dat";
     private static final String CLEANUP_FILE = "pollution_cleanups.dat";
 
-  // Save both lists to their text files.
+    // ----- saving -----
 
-    // writing the whole list of incidents into the .dat file
+    // writes the whole list of incidents into the .dat file
     public void saveIncidents(ArrayList<PollutionIncident> incidents) {
         try {
             ObjectOutputStream out = new ObjectOutputStream(new FileOutputStream(INCIDENT_FILE));
@@ -28,7 +32,8 @@ public class PollutionIOManager {
             System.out.println("Could not save pollution incidents: " + e.getMessage());
         }
     }
-     // writes the whole list of cleanups into the .dat file
+
+    // writes the whole list of cleanups into the .dat file
     public void saveCleanups(ArrayList<CleanupEvent> cleanups) {
         try {
             ObjectOutputStream out = new ObjectOutputStream(new FileOutputStream(CLEANUP_FILE));
@@ -58,8 +63,7 @@ public class PollutionIOManager {
         return incidents;
     }
 
-
-   // reads the cleanups back (an empty list if there is no file yet)
+    // reads the cleanups back (an empty list if there is no file yet)
     @SuppressWarnings("unchecked")
     public ArrayList<CleanupEvent> loadCleanups() {
         ArrayList<CleanupEvent> cleanups = new ArrayList<>();
