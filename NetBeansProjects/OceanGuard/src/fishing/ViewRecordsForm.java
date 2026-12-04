@@ -12,7 +12,7 @@ import java.util.ArrayList;
  * @author jubal_zfmw2w2
  */
 public class ViewRecordsForm extends javax.swing.JFrame {
-    
+    private ArrayList<FishingActivity> displayedRecords = new ArrayList<>();
     private static final java.util.logging.Logger logger = java.util.logging.Logger.getLogger(ViewRecordsForm.class.getName());
 
     /**
@@ -23,6 +23,7 @@ public class ViewRecordsForm extends javax.swing.JFrame {
          tblFishingRecords.setDefaultEditor(Object.class, null);
         displayRecords("");
     }
+    
     // Display fishing records in the table
     public void displayRecords(String search) {
 
@@ -30,6 +31,7 @@ public class ViewRecordsForm extends javax.swing.JFrame {
                 (DefaultTableModel) tblFishingRecords.getModel();
 
         model.setRowCount(0);
+        displayedRecords.clear();
 
         ArrayList<FishingActivity> records =
                 FishingMenu.manager.getRecords();
@@ -49,6 +51,8 @@ public class ViewRecordsForm extends javax.swing.JFrame {
                     type = "Recreational";
                 }
 
+                displayedRecords.add(activity);
+
                 model.addRow(new Object[]{
                     activity.getSpecies(),
                     activity.getQuantity(),
@@ -60,6 +64,7 @@ public class ViewRecordsForm extends javax.swing.JFrame {
             }
         }
     }
+
 
     /**
      * This method is called from within the constructor to initialize the form.
@@ -186,6 +191,7 @@ public class ViewRecordsForm extends javax.swing.JFrame {
     private void btnDeleteActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnDeleteActionPerformed
         // TODO add your handling code here:
         int selectedRow = tblFishingRecords.getSelectedRow();
+
         if (selectedRow == -1) {
             JOptionPane.showMessageDialog(this,
                     "Please select a record.");
@@ -199,31 +205,19 @@ public class ViewRecordsForm extends javax.swing.JFrame {
 
         if (confirm == JOptionPane.YES_OPTION) {
 
-            ArrayList<FishingActivity> records =
-                    FishingMenu.manager.getRecords();
+            int modelRow = tblFishingRecords.convertRowIndexToModel(selectedRow);
 
-            String search = txtSearch.getText().trim();
-            int row = 0;
+            FishingActivity activity = displayedRecords.get(modelRow);
 
-            for (int i = 0; i < records.size(); i++) {
+            FishingMenu.manager.deleteRecord(activity);
 
-                if (search.isEmpty()
-                        || records.get(i).getSpecies().equalsIgnoreCase(search)) {
-
-                    if (row == selectedRow) {
-                        FishingMenu.manager.deleteRecord(i);
-                        break;
-                    }
-
-                    row++;
-                }
-            }
-
-            displayRecords(search);
+            txtSearch.setText("");
+            displayRecords("");
 
             JOptionPane.showMessageDialog(this,
                     "Record deleted successfully.");
         }
+
     }//GEN-LAST:event_btnDeleteActionPerformed
 
     /**
