@@ -96,19 +96,22 @@ public class PollutionManager implements PollutionInterface{
         return total;
     }
     
-    // ----- delete (also deletes that incident's cleanups) -----
-
+// DELETE METHODS. Removing an incident also removes its linked cleanups.
+    @Override
     public void deleteIncident(String id) {
         PollutionIncident found = findById(id);
         if (found != null) {
             incidents.remove(found);
         }
-        // going backwards so removing doesn't skip anything
+
         for (int i = cleanups.size() - 1; i >= 0; i--) {
             if (cleanups.get(i).getIncidentId().equals(id)) {
                 cleanups.remove(i);
             }
         }
+
+        io.saveIncidents(incidents);
+        io.saveCleanups(cleanups);
     }
 
     // ----- ids -----
