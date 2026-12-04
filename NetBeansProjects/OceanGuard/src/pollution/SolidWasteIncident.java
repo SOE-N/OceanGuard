@@ -20,4 +20,10 @@ public class SolidWasteIncident extends PollutionIncident {
     public String getDetails() {
         return wasteKg + " kg - " + getDescription();
     }
+
+    // Formats the incident fields for the text file.
+    public String toFileString() {
+        return baseFileFields() + "|" + wasteKg;
+    }
+    
 }
