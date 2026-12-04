@@ -24,7 +24,7 @@ public class LiquidPollutionIncident extends PollutionIncident {
     public String getDetails() {
         return volumeLitres + " L - " + getDescription();
     }
-
+    // Formats the object's fields into a single line for saving to a text file
     public String toFileString() {
         return baseFileFields() + "|" + volumeLitres;
     }
