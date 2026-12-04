@@ -24,6 +24,7 @@ public class CleanupEvent implements Serializable{
         this.wasteCollectedKg = wasteCollectedKg;
     }
 
+    //getter methods
     public String getEventId() { return eventId; }
     public String getIncidentId() { return incidentId; }
     public String getDate() { return date; }
