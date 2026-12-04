@@ -20,8 +20,10 @@ public class PollutionManager implements PollutionInterface{
     private ArrayList<PollutionIncident> incidents;
     private ArrayList<CleanupEvent> cleanups;
     
+   // Load saved records when the manager is created.
     public PollutionManager() {
-        loadFromFile();
+        incidents = io.loadIncidents();
+        cleanups = io.loadCleanups();
     }
 
     // ----- small helpers the forms use -----
