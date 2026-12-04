@@ -61,22 +61,29 @@ public class PollutionManager implements PollutionInterface{
         io.saveCleanups(cleanups);
     }
 
-    // ----- search -----
+// --display--
+    @Override
+    public ArrayList<PollutionIncident> getIncidents() {
+        return incidents;
+    }
 
+    // --search--
+    @Override
     public PollutionIncident findById(String id) {
-        for (PollutionIncident i : incidents) {
-            if (i.getIncidentId().equalsIgnoreCase(id)) {
-                return i;
+        for (PollutionIncident incident : incidents) {
+            if (incident.getIncidentId().equalsIgnoreCase(id)) {
+                return incident;
             }
         }
         return null;
     }
 
+    @Override
     public ArrayList<PollutionIncident> searchByLocation(String location) {
         ArrayList<PollutionIncident> results = new ArrayList<>();
-        for (PollutionIncident i : incidents) {
-            if (i.getLocation().toLowerCase().contains(location.toLowerCase())) {
-                results.add(i);
+        for (PollutionIncident incident : incidents) {
+            if (incident.getLocation().toLowerCase().contains(location.toLowerCase())) {
+                results.add(incident);
             }
         }
         return results;
