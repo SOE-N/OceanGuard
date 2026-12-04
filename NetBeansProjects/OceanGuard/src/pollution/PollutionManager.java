@@ -27,7 +27,6 @@ public class PollutionManager implements PollutionInterface{
     }
 
     // ----- small helpers the forms use -----
-
     // oil and chemicals are liquids (litres), plastic and debris are solids (kg)
     public static boolean isLiquid(String type) {
         return type.equals("Oil Spill") || type.equals("Chemical Runoff");
