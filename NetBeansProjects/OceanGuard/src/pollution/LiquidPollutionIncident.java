@@ -6,7 +6,7 @@ package pollution;
  * @author Sehej Muruvel
  */
 public class LiquidPollutionIncident extends PollutionIncident {
-
+    // Volume of the liquid spill in litres
     private double volumeLitres;
 
     public LiquidPollutionIncident(String incidentId, String location, String date,
